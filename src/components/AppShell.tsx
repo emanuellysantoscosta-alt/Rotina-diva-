@@ -10,6 +10,7 @@ import Provas from "./Provas";
 import Treino from "./Treino";
 import Cuidados from "./Cuidados";
 import SettingsModal from "./SettingsModal";
+import { useColarDados } from "@/lib/colar";
 
 export type TabId = "painel" | "grade" | "npj" | "provas" | "treino" | "cuidados";
 
@@ -47,6 +48,8 @@ function useTheme() {
 
 export default function AppShell() {
   const { ready, storageOk, data, imported, clearImported } = useStore();
+  const colar = useColarDados();
+  const [colarMsg, setColarMsg] = useState<string | null>(null);
   const vazio = data.eventos.length === 0 && data.npjEntries.length === 0 && data.treinos.length === 0 && data.cuidados.consultas.length === 0 && !data.nome;
   const [tab, setTab] = useState<TabId>("painel");
   const [settings, setSettings] = useState(false);
@@ -131,9 +134,13 @@ export default function AppShell() {
             <div className="card mb-4 flex flex-wrap items-center justify-between gap-3 border-mel-300 bg-mel-100 dark:bg-noite-3">
               <div>
                 <div className="font-black">🍯 Primeira vez neste aparelho?</div>
-                <div className="text-sm">Importe o arquivo de dados iniciais (ou um backup) para trazer sua grade, provas e NPJ.</div>
+                <div className="text-sm">Copie seus dados e toque em “Colar meus dados” para trazer sua grade, provas, NPJ e cuidados.</div>
+                {colarMsg && <div className="mt-1 text-sm font-bold text-rose-700 dark:text-rose-300">{colarMsg}</div>}
               </div>
-              <button className="btn-mel" onClick={() => setSettings(true)}>Importar backup</button>
+              <div className="flex flex-wrap gap-2">
+                <button className="btn-mel" onClick={async () => { const r = await colar(); setColarMsg(r === "ok" ? null : r); }}>📋 Colar meus dados</button>
+                <button className="btn-ghost" onClick={() => setSettings(true)}>Outras opções</button>
+              </div>
             </div>
           )}
           {!ready ? (

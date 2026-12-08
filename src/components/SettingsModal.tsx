@@ -5,12 +5,14 @@ import { useRef, useState } from "react";
 import { normalize, useStore } from "@/lib/store";
 import { todayISO } from "@/lib/dates";
 import { Modal } from "./ui";
+import { useColarDados } from "@/lib/colar";
 
 export default function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data, update, importData, reset, baseline, forgetBaseline } = useStore();
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [paste, setPaste] = useState("");
+  const colar = useColarDados();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const json = () => JSON.stringify(data, null, 2);
@@ -83,6 +85,7 @@ export default function SettingsModal({ open, onClose }: { open: boolean; onClos
           <div className="grid grid-cols-2 gap-2">
             <button className="btn-mel" onClick={exportar}><Download size={18} /> Exportar</button>
             <button className="btn-ghost" onClick={copiar}><Copy size={18} /> Copiar JSON</button>
+            <button className="btn-mel col-span-2" onClick={async () => { const r = await colar(); if (r === "ok") onClose(); else setMsg(r); }}>📋 Colar meus dados</button>
             <button className="btn-ghost col-span-2" onClick={() => fileRef.current?.click()}><Upload size={18} /> Importar arquivo .json</button>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
