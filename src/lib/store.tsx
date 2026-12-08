@@ -41,6 +41,7 @@ export function normalize(raw: unknown): AppData {
       habitos: Array.isArray(cu.habitos) ? cu.habitos : dc.habitos,
       checks: cu.checks && typeof cu.checks === "object" ? cu.checks : {},
       consultas: Array.isArray(cu.consultas) ? cu.consultas : [],
+      notas: typeof cu.notas === "string" ? cu.notas : "",
     },
   };
 }
@@ -51,6 +52,7 @@ export function mergeAdd(cur: AppData, add: Partial<AppData> & { substituirHabit
   if (typeof add.nome === "string" && !cur.nome) next.nome = add.nome;
   const ac = add.cuidados;
   if (ac) {
+    if (typeof ac.notas === "string") next.cuidados.notas = ac.notas;
     if (Array.isArray(ac.habitos)) {
       const base = add.substituirHabitos ? [] : cur.cuidados.habitos;
       const byId = new Map(base.map((h) => [h.id, h]));

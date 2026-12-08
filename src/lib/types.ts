@@ -63,6 +63,11 @@ export interface Habito {
   horario: string; // "08:00" ou ""
   passos: string; // um passo por linha
   ativo: boolean;
+  /** Repetir só a cada N semanas, contando a partir de `desde` (ex.: spa day quinzenal). */
+  aCadaSemanas?: number;
+  desde?: string;
+  /** Não mostrar no dia em que este outro hábito (id) também cai. */
+  substituidoPor?: string;
 }
 
 export interface Consulta {
@@ -80,6 +85,8 @@ export interface Cuidados {
   /** data ISO -> ids dos hábitos feitos naquele dia */
   checks: Record<string, string[]>;
   consultas: Consulta[];
+  /** Produtos e lembretes livres (texto). */
+  notas?: string;
 }
 
 export interface AppData {

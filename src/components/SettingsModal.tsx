@@ -42,6 +42,14 @@ export default function SettingsModal({ open, onClose }: { open: boolean; onClos
   };
 
   const importText = (txt: string) => {
+    // Também aceita um link de 1 toque colado (…#importar=… ou …#adicionar=…)
+    const m = txt.trim().match(/#(importar|adicionar)=([A-Za-z0-9_-]+)/);
+    if (m) {
+      window.location.hash = `${m[1]}=${m[2]}`;
+      setPaste("");
+      onClose();
+      return;
+    }
     try {
       const parsed = JSON.parse(txt);
       if (!parsed || typeof parsed !== "object" || !("grade" in parsed)) throw new Error();
@@ -79,7 +87,7 @@ export default function SettingsModal({ open, onClose }: { open: boolean; onClos
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
           <details className="text-sm">
-            <summary className="cursor-pointer font-bold">Ou colar o JSON do backup</summary>
+            <summary className="cursor-pointer font-bold">Ou colar o JSON / link do backup</summary>
             <textarea className="field mt-2 h-28 font-mono text-xs" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='{"version":1, ...}' />
             <button className="btn-ghost mt-2 w-full" disabled={!paste.trim()} onClick={() => importText(paste)}>Importar texto colado</button>
           </details>

@@ -3,8 +3,8 @@
 import { CalendarPlus, Check, ChevronDown, Heart, Pencil, Plus, Stethoscope, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { uid, useStore, useToday } from "@/lib/store";
-import { DIAS_GRADE_CURTO, addDays, diffDays, fmtDate, fmtShort, gradeIndex, weekdayName } from "@/lib/dates";
-import { ESPECIALIDADES, TIPO_INFO, consultasOrdenadas, feito, habitosDoDia, sequencia, toggleCheck } from "@/lib/cuidados";
+import { DIAS_GRADE_CURTO, addDays, diffDays, fmtDate, fmtShort, gradeIndex, todayISO, weekdayName } from "@/lib/dates";
+import { ESPECIALIDADES, TIPO_INFO, consultasOrdenadas, feito, habitosDoDia, proximaData, sequencia, toggleCheck } from "@/lib/cuidados";
 import type { Consulta, Habito, HabitoTipo } from "@/lib/types";
 import { Badge, Empty, Modal } from "./ui";
 
@@ -178,6 +178,9 @@ export default function Cuidados() {
         )}
       </section>
 
+      {/* PRODUTOS E LEMBRETES */}
+      <Notas />
+
       {/* ROTINAS */}
       <section className="card-rosa">
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -195,6 +198,9 @@ export default function Cuidados() {
                     <span key={d} className={`rounded px-1 ${h.dias.includes(i) ? "bg-pink-200 dark:bg-pink-800/60" : "opacity-30"}`}>{d[0]}</span>
                   ))}
                   {h.horario && <span className="ml-1 opacity-70">{h.horario}</span>}
+                  {h.aCadaSemanas && h.aCadaSemanas > 1 && (
+                    <span className="ml-1 opacity-70">a cada {h.aCadaSemanas} sem. · próx. {(() => { const n = proximaData(h, today); return n ? fmtShort(n) : "—"; })()}</span>
+                  )}
                 </div>
               </div>
               <button className="grid size-9 place-items-center rounded-lg hover:bg-mel-100 dark:hover:bg-noite-3" onClick={() => setHabForm(h)} aria-label="Editar"><Pencil size={15} /></button>
@@ -226,6 +232,32 @@ export default function Cuidados() {
         </div>
       </Modal>
     </div>
+  );
+}
+
+function Notas() {
+  const { data, update } = useStore();
+  const [edit, setEdit] = useState(false);
+  const [txt, setTxt] = useState(data.cuidados.notas || "");
+  const notas = data.cuidados.notas || "";
+  return (
+    <details className="card-rosa">
+      <summary className="cursor-pointer font-black">🧴 Meus produtos e lembretes</summary>
+      {edit ? (
+        <div className="mt-3 space-y-2">
+          <textarea className="field h-64 text-sm" value={txt} onChange={(e) => setTxt(e.target.value)} />
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn-ghost" onClick={() => { setTxt(notas); setEdit(false); }}>Cancelar</button>
+            <button className="btn-rosa" onClick={() => { update((d) => ({ ...d, cuidados: { ...d.cuidados, notas: txt } })); setEdit(false); }}>Salvar</button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3">
+          {notas ? <div className="whitespace-pre-wrap text-sm leading-relaxed">{notas}</div> : <p className="text-sm opacity-70">Anote aqui seus produtos e lembretes.</p>}
+          <button className="btn-ghost mt-3 !min-h-10" onClick={() => { setTxt(notas); setEdit(true); }}><Pencil size={15} /> Editar</button>
+        </div>
+      )}
+    </details>
   );
 }
 
@@ -279,6 +311,23 @@ function HabitoForm({ initial, onClose, onSave }: { initial: Habito; onClose: ()
             <button type="button" className="underline" onClick={() => set("dias", [0, 1, 2, 3, 4, 5, 6])}>Todos</button>
             <button type="button" className="underline" onClick={() => set("dias", [0, 1, 2, 3, 4])}>Seg a Sex</button>
           </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="hr">Repetir</label>
+            <select id="hr" className="field" value={h.aCadaSemanas || 1} onChange={(e) => { const n = Number(e.target.value); setH((x) => ({ ...x, aCadaSemanas: n > 1 ? n : undefined, desde: n > 1 ? x.desde || todayISO() : undefined })); }}>
+              <option value={1}>Toda semana</option>
+              <option value={2}>A cada 2 semanas</option>
+              <option value={3}>A cada 3 semanas</option>
+              <option value={4}>A cada 4 semanas</option>
+            </select>
+          </div>
+          {h.aCadaSemanas && h.aCadaSemanas > 1 ? (
+            <div>
+              <label className="label" htmlFor="hd">A partir de</label>
+              <input id="hd" type="date" className="field" value={h.desde || ""} onChange={(e) => set("desde", e.target.value)} />
+            </div>
+          ) : <div />}
         </div>
         <div>
           <label className="label" htmlFor="hh">Horário (opcional)</label>

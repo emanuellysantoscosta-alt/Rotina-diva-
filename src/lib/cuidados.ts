@@ -21,10 +21,22 @@ export const ESPECIALIDADES = [
   "Exame de sangue",
 ];
 
+/** O hábito cai nesta data? (dia da semana + repetição a cada N semanas) */
+export function caiNoDia(h: Habito, iso: string): boolean {
+  if (!h.dias.includes(gradeIndex(iso))) return false;
+  if (h.aCadaSemanas && h.aCadaSemanas > 1 && h.desde) {
+    const dias = diffDays(h.desde, iso);
+    if (dias < 0) return false;
+    return Math.floor(dias / 7) % h.aCadaSemanas === 0;
+  }
+  return true;
+}
+
 export function habitosDoDia(d: AppData, iso: string): Habito[] {
-  const idx = gradeIndex(iso);
-  return d.cuidados.habitos
-    .filter((h) => h.ativo && h.dias.includes(idx))
+  const ativos = d.cuidados.habitos.filter((h) => h.ativo && caiNoDia(h, iso));
+  const ids = new Set(ativos.map((h) => h.id));
+  return ativos
+    .filter((h) => !(h.substituidoPor && ids.has(h.substituidoPor)))
     .sort((a, b) => {
       // remédio primeiro, depois por horário
       if ((a.tipo === "remedio") !== (b.tipo === "remedio")) return a.tipo === "remedio" ? -1 : 1;
@@ -47,7 +59,7 @@ export function sequencia(d: AppData, h: Habito, today: string): number {
   let iso = feito(d, today, h.id) ? today : addDays(today, -1);
   let n = 0;
   for (let i = 0; i < 400; i++) {
-    if (!h.dias.includes(gradeIndex(iso))) {
+    if (!caiNoDia(h, iso)) {
       iso = addDays(iso, -1);
       continue;
     }
@@ -68,6 +80,15 @@ export function consultasOrdenadas(d: AppData, today: string) {
     .filter((c) => c.done || (c.date && diffDays(today, c.date) < 0))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   return { aMarcar, proximas, passadas };
+}
+
+/** Próxima data (a partir de hoje) em que o hábito cai. */
+export function proximaData(h: Habito, today: string): string | null {
+  for (let i = 0; i < 120; i++) {
+    const iso = addDays(today, i);
+    if (caiNoDia(h, iso)) return iso;
+  }
+  return null;
 }
 
 export function proximaConsulta(d: AppData, today: string): Consulta | null {
