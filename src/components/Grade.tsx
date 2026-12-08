@@ -8,6 +8,8 @@ import { DIAS_GRADE, DIAS_GRADE_CURTO, gradeIndex, timeToMin } from "@/lib/dates
 import type { Category, Cell, Slot } from "@/lib/types";
 import { CAT_STYLE, Modal, SectionTitle, Segmented } from "./ui";
 import { slotLabel } from "./TodayBlocks";
+import { gradeVisivel } from "@/lib/ferias";
+import FeriasControl from "./Ferias";
 
 type View = "lista" | "tabela";
 
@@ -26,7 +28,7 @@ export default function Grade() {
     if (window.matchMedia("(min-width: 900px)").matches) setView("tabela");
   }, []);
 
-  const grade = [...data.grade].sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+  const grade = [...gradeVisivel(data, today)].sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
 
   const saveCell = (slotId: string, days: number[], cell: Cell) =>
     update((d) => ({
@@ -42,6 +44,8 @@ export default function Grade() {
         sub="Toque em qualquer bloco para editar"
         right={<Segmented<View> value={view} onChange={setView} options={[{ id: "lista", label: "Por dia" }, { id: "tabela", label: "Semana" }]} />}
       />
+
+      <div className="mb-4"><FeriasControl compact /></div>
 
       <Legend />
 

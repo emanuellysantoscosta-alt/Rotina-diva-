@@ -6,6 +6,7 @@ import { normalize, useStore } from "@/lib/store";
 import { todayISO } from "@/lib/dates";
 import { Modal } from "./ui";
 import { useColarDados } from "@/lib/colar";
+import FeriasControl from "./Ferias";
 
 export default function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data, update, importData, reset, baseline, forgetBaseline } = useStore();
@@ -76,6 +77,8 @@ export default function SettingsModal({ open, onClose }: { open: boolean; onClos
           <label className="label" htmlFor="nome">Seu nome (para a saudação)</label>
           <input id="nome" className="field" value={data.nome} onChange={(e) => update((d) => ({ ...d, nome: e.target.value }))} />
         </div>
+
+        <FeriasControl />
 
         <div className="card space-y-3">
           <div className="font-black">Backup</div>

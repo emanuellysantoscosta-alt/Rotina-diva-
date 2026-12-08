@@ -43,6 +43,8 @@ export function normalize(raw: unknown): AppData {
       consultas: Array.isArray(cu.consultas) ? cu.consultas : [],
       notas: typeof cu.notas === "string" ? cu.notas : "",
     },
+    ferias: r.ferias && typeof r.ferias === "object" ? { ativo: !!r.ferias.ativo, ate: typeof r.ferias.ate === "string" ? r.ferias.ate : "" } : def.ferias,
+    npjHistorico: Array.isArray(r.npjHistorico) ? r.npjHistorico : [],
   };
 }
 

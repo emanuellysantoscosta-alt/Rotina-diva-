@@ -5,7 +5,7 @@ import { useState } from "react";
 import { uid, useStore, useToday } from "@/lib/store";
 import { npjTotals, npjWarning } from "@/lib/calc";
 import { fmtDate, weekdayName } from "@/lib/dates";
-import type { NpjEntry, NpjStatus, NpjTipo } from "@/lib/types";
+import type { NpjEntry, NpjSemestre, NpjStatus, NpjTipo } from "@/lib/types";
 import { Badge, Empty, Modal, Progress, SectionTitle, Stat } from "./ui";
 import { fmtNum } from "./Dashboard";
 
@@ -128,6 +128,8 @@ export default function Npj() {
         )}
       </section>
 
+      <NovoSemestre />
+
       {form && <NpjForm initial={form} isNew={!data.npjEntries.some((x) => x.id === form.id)} onClose={() => setForm(null)} onSave={save} />}
 
       <Modal open={!!delId} onClose={() => setDelId(null)} title="Excluir lançamento?">
@@ -211,5 +213,109 @@ function NpjForm({ initial, isNew, onClose, onSave }: { initial: NpjEntry; isNew
         </div>
       </form>
     </Modal>
+  );
+}
+
+function semestreAtual(today: string) {
+  const [y, m] = today.split("-").map(Number);
+  return `${y}/${m <= 6 ? 1 : 2}`;
+}
+
+function NovoSemestre() {
+  const { data, update } = useStore();
+  const today = useToday();
+  const [open, setOpen] = useState(false);
+  const [nome, setNome] = useState("");
+  const [verId, setVerId] = useState<string | null>(null);
+  const t = npjTotals(data);
+  const pendentes = data.npjEntries.filter((e) => e.status === "Pendente").length;
+
+  const fechar = () => {
+    update((d) => {
+      const sem: NpjSemestre = {
+        id: uid(),
+        nome: nome.trim() || semestreAtual(today),
+        fechadoEm: today,
+        npj: { ...d.npj },
+        entries: d.npjEntries.filter((e) => e.status === "Concluído"),
+      };
+      return {
+        ...d,
+        npjHistorico: [sem, ...d.npjHistorico],
+        npjEntries: d.npjEntries.filter((e) => e.status !== "Concluído"),
+        npj: { ...d.npj, saldoHoras: 0, saldoAudiencias: 0 },
+      };
+    });
+    setOpen(false);
+  };
+
+  const ver = data.npjHistorico.find((s) => s.id === verId);
+
+  return (
+    <section className="card space-y-3">
+      <h2 className="font-black">🎓 Semestres</h2>
+      <p className="text-sm text-cafe-2/80 dark:text-mel-200/80">
+        Terminou as horas? Comece um semestre novo: o progresso volta para zero e o que você fez fica guardado aqui embaixo.
+      </p>
+      <button className="btn-mel w-full" onClick={() => { setNome(semestreAtual(today)); setOpen(true); }}>Começar novo semestre</button>
+
+      {data.npjHistorico.length > 0 && (
+        <ul className="divide-y divide-mel-100 dark:divide-noite-3">
+          {data.npjHistorico.map((s) => {
+            const st = npjTotals({ ...data, npj: s.npj, npjEntries: s.entries });
+            return (
+              <li key={s.id}>
+                <button className="flex w-full items-center justify-between gap-3 py-3 text-left" onClick={() => setVerId(s.id)}>
+                  <span className="font-black">{s.nome}</span>
+                  <span className="text-sm font-bold tabular-nums">{fmtNum(st.horas)}h · {st.aud} aud. {st.horas >= s.npj.metaHoras ? "✅" : ""}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <Modal open={open} onClose={() => setOpen(false)} title="Começar novo semestre?">
+        <div className="space-y-3">
+          <p className="text-sm">
+            Vou guardar este semestre ({fmtNum(t.horas)}h e {t.aud} audiências) no histórico e zerar o progresso.
+            {pendentes > 0 && ` Os ${pendentes} lançamentos pendentes continuam no semestre novo.`}
+          </p>
+          <div>
+            <label className="label" htmlFor="sem-nome">Nome do semestre que terminou</label>
+            <input id="sem-nome" className="field" value={nome} onChange={(e) => setNome(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn-ghost" onClick={() => setOpen(false)}>Cancelar</button>
+            <button className="btn-mel" onClick={fechar}>Começar</button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={!!ver} onClose={() => setVerId(null)} title={ver ? `Semestre ${ver.nome}` : ""}>
+        {ver && (
+          <div className="space-y-3">
+            <ul className="divide-y divide-mel-100 dark:divide-noite-3">
+              {[...ver.entries].sort((a, b) => (a.date < b.date ? -1 : 1)).map((e) => (
+                <li key={e.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                  <span className="tabular-nums font-bold">{fmtDate(e.date).slice(0, 5)}</span>
+                  <span className="min-w-0 flex-1 truncate">{e.tipo}{e.desc ? ` · ${e.desc}` : ""}</span>
+                  <span className="font-black tabular-nums">{e.horas ? `${fmtNum(e.horas)}h` : "—"}</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              className="btn-ghost w-full text-rose-700"
+              onClick={() => {
+                update((d) => ({ ...d, npjEntries: [...d.npjEntries, ...ver.entries], npj: { ...ver.npj }, npjHistorico: d.npjHistorico.filter((x) => x.id !== ver.id) }));
+                setVerId(null);
+              }}
+            >
+              Desfazer: trazer este semestre de volta
+            </button>
+          </div>
+        )}
+      </Modal>
+    </section>
   );
 }

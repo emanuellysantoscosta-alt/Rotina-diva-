@@ -89,6 +89,20 @@ export interface Cuidados {
   notas?: string;
 }
 
+export interface Ferias {
+  ativo: boolean;
+  /** Dia de volta às aulas (YYYY-MM-DD). "" = até desligar. */
+  ate: string;
+}
+
+export interface NpjSemestre {
+  id: string;
+  nome: string;
+  fechadoEm: string;
+  npj: NpjSettings;
+  entries: NpjEntry[];
+}
+
 export interface AppData {
   version: 2;
   nome: string;
@@ -99,4 +113,6 @@ export interface AppData {
   treinoMeta: number;
   treinos: TreinoEntry[];
   cuidados: Cuidados;
+  ferias: Ferias;
+  npjHistorico: NpjSemestre[];
 }

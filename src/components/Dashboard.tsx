@@ -6,6 +6,8 @@ import { npjTotals, prazos, treinoSemana, eventoStatus, STATUS_LABEL } from "@/l
 import { DIAS_GRADE, DIAS_GRADE_CURTO, addDays, fmtShort, gradeIndex, parseISO, fmtLong } from "@/lib/dates";
 import { Badge, Progress, Stat } from "./ui";
 import TodayBlocks from "./TodayBlocks";
+import { emFerias, gradeVisivel } from "@/lib/ferias";
+import FeriasControl from "./Ferias";
 import type { TabId } from "./AppShell";
 import { useEffect, useState } from "react";
 import { TIPO_INFO, feito, habitosDoDia, proximaConsulta, toggleCheck } from "@/lib/cuidados";
@@ -30,6 +32,7 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
     setHour(new Date().getHours());
   }, []);
 
+  const ferias = emFerias(data, today);
   const npj = npjTotals(data);
   const pz = prazos(data, today);
   const tr = treinoSemana(data, today);
@@ -49,6 +52,8 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
         </h1>
         <p className="mt-1 font-semibold opacity-80">Hoje é {DIAS_GRADE[dayIdx].toLowerCase()}. Bora com calma e constância.</p>
       </section>
+
+      <FeriasControl compact />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Cuidados */}
@@ -90,7 +95,7 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
         </section>
 
         {/* NPJ */}
-        <button onClick={() => go("npj")} className="card text-left transition hover:-translate-y-0.5">
+        {!ferias && <button onClick={() => go("npj")} className="card text-left transition hover:-translate-y-0.5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-black">⚖️ Estágio NPJ</h2>
             <ArrowRight size={18} className="opacity-50" />
@@ -115,10 +120,10 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
               </span>
             ))}
           </div>
-        </button>
+        </button>}
 
         {/* Prazos */}
-        <button onClick={() => go("provas")} className="card text-left transition hover:-translate-y-0.5">
+        {!ferias && <button onClick={() => go("provas")} className="card text-left transition hover:-translate-y-0.5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-black">📚 Faculdade — Prazos</h2>
             <ArrowRight size={18} className="opacity-50" />
@@ -146,7 +151,7 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
               );
             })}
           </div>
-        </button>
+        </button>}
 
         {/* Treino */}
         <button onClick={() => go("treino")} className="card text-left transition hover:-translate-y-0.5">
@@ -184,7 +189,7 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
           <h2 className="flex items-center gap-2 text-lg font-black"><CalendarClock size={20} /> Seu dia — {DIAS_GRADE[dayIdx]}</h2>
           <button className="text-sm font-bold text-mel-700 dark:text-mel-400" onClick={() => go("grade")}>Ver semana</button>
         </div>
-        <TodayBlocks grade={data.grade} dayIdx={dayIdx} />
+        <TodayBlocks grade={gradeVisivel(data, today)} dayIdx={dayIdx} />
       </section>
     </div>
   );

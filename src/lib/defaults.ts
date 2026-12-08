@@ -70,6 +70,8 @@ export function defaultData(): AppData {
     treinoMeta: 5,
     treinos: [],
     cuidados: defaultCuidados(),
+    ferias: { ativo: false, ate: "" },
+    npjHistorico: [],
   };
 }
 
