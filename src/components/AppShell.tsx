@@ -44,7 +44,7 @@ function useTheme() {
 }
 
 export default function AppShell() {
-  const { ready, storageOk, data } = useStore();
+  const { ready, storageOk, data, imported, clearImported } = useStore();
   const vazio = data.eventos.length === 0 && data.npjEntries.length === 0 && data.treinos.length === 0 && !data.nome;
   const [tab, setTab] = useState<TabId>("painel");
   const [settings, setSettings] = useState(false);
@@ -117,6 +117,12 @@ export default function AppShell() {
           {!storageOk && (
             <div className="mb-4 rounded-xl bg-rose-100 p-3 text-sm font-bold text-rose-800 dark:bg-rose-900/50 dark:text-rose-100">
               Este navegador não está deixando salvar dados. Use Exportar backup (⚙️) antes de fechar.
+            </div>
+          )}
+          {imported && (
+            <div className="card mb-4 flex items-center justify-between gap-3 border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40" role="status">
+              <div className="font-bold">✅ Seus dados foram importados! Pode usar à vontade.</div>
+              <button className="btn-ghost !min-h-9" onClick={clearImported}>Ok</button>
             </div>
           )}
           {ready && vazio && (

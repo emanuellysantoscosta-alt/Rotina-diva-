@@ -39,6 +39,8 @@ interface Ctx {
   importData: (d: AppData) => void;
   reset: () => void;
   forgetBaseline: () => void;
+  imported: boolean;
+  clearImported: () => void;
 }
 
 const StoreCtx = createContext<Ctx | null>(null);
@@ -48,6 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [storageOk, setStorageOk] = useState(true);
   const [baseline, setBaseline] = useState<AppData | null>(null);
+  const [imported, setImported] = useState(false);
 
   useEffect(() => {
     try {
@@ -61,6 +64,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     setReady(true);
   }, []);
+
 
   useEffect(() => {
     if (!ready) return;
@@ -94,8 +98,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, []);
 
+  // Link de importação: ...#importar=<json em base64url>. O "#" nunca vai para o servidor.
+  useEffect(() => {
+    if (!ready) return;
+    const tryImport = () => {
+      const h = window.location.hash;
+      if (!h.startsWith("#importar=")) return;
+      try {
+        const b64 = h.slice("#importar=".length).replace(/-/g, "+").replace(/_/g, "/");
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (parsed && typeof parsed === "object" && "grade" in parsed) {
+          importData(parsed as AppData);
+          setImported(true);
+        }
+      } catch {
+        // link inválido: ignora
+      }
+      history.replaceState(null, "", window.location.pathname + "#painel");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    };
+    tryImport();
+    window.addEventListener("hashchange", tryImport);
+    return () => window.removeEventListener("hashchange", tryImport);
+  }, [ready, importData]);
+
   return (
-    <StoreCtx.Provider value={{ data, ready, storageOk, update, baseline, importData, reset, forgetBaseline }}>{children}</StoreCtx.Provider>
+    <StoreCtx.Provider value={{ data, ready, storageOk, update, baseline, importData, reset, forgetBaseline, imported, clearImported: () => setImported(false) }}>{children}</StoreCtx.Provider>
   );
 }
 
