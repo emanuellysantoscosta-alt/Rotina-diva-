@@ -82,7 +82,7 @@ export default function AppShell() {
             <button
               key={t.id}
               onClick={() => go(t.id)}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left font-bold transition ${tab === t.id ? "bg-mel-500 text-cafe shadow-sm" : "text-cafe-2 hover:bg-mel-100 dark:text-mel-100 dark:hover:bg-noite-3"}`}
+              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left font-bold transition ${tab === t.id ? (t.id === "cuidados" ? "bg-pink-300 text-pink-950 shadow-sm" : "bg-mel-500 text-cafe shadow-sm") : "text-cafe-2 hover:bg-mel-100 dark:text-mel-100 dark:hover:bg-noite-3"}`}
             >
               {t.icon}
               {t.label}
@@ -156,10 +156,10 @@ export default function AppShell() {
             <button
               key={t.id}
               onClick={() => go(t.id)}
-              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold transition ${tab === t.id ? "text-mel-600 dark:text-mel-400" : "text-cafe-2/60 dark:text-mel-200/60"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold transition ${tab === t.id ? (t.id === "cuidados" ? "text-pink-500 dark:text-pink-300" : "text-mel-600 dark:text-mel-400") : "text-cafe-2/60 dark:text-mel-200/60"}`}
               aria-current={tab === t.id ? "page" : undefined}
             >
-              <span className={`grid h-8 w-11 place-items-center rounded-full transition ${tab === t.id ? "bg-mel-200 dark:bg-mel-700/40" : ""}`}>{t.icon}</span>
+              <span className={`grid h-8 w-11 place-items-center rounded-full transition ${tab === t.id ? (t.id === "cuidados" ? "bg-pink-100 dark:bg-pink-900/50" : "bg-mel-200 dark:bg-mel-700/40") : ""}`}>{t.icon}</span>
               {t.short}
             </button>
           ))}

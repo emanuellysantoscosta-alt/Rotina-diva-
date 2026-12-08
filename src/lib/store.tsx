@@ -58,8 +58,9 @@ export function mergeAdd(cur: AppData, add: Partial<AppData> & { substituirHabit
       next.cuidados.habitos = [...byId.values()];
     }
     if (Array.isArray(ac.consultas)) {
-      const ids = new Set(cur.cuidados.consultas.map((c) => c.id));
-      next.cuidados.consultas = [...cur.cuidados.consultas, ...ac.consultas.filter((c) => !ids.has(c.id))];
+      const byId = new Map(cur.cuidados.consultas.map((c) => [c.id, c]));
+      for (const c of ac.consultas) byId.set(c.id, c);
+      next.cuidados.consultas = [...byId.values()];
     }
   }
   for (const k of ["eventos", "npjEntries", "treinos"] as const) {

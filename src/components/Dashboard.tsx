@@ -52,23 +52,23 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Cuidados */}
-        <section className="card">
+        <section className="card-rosa">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-black">💛 Cuidados de hoje</h2>
-            <button className="text-sm font-bold text-mel-700 dark:text-mel-400" onClick={() => go("cuidados")}>Ver tudo</button>
+            <h2 className="text-lg font-black text-pink-900 dark:text-pink-200">🎀 Cuidados de hoje</h2>
+            <button className="text-sm font-bold text-pink-600 dark:text-pink-300" onClick={() => go("cuidados")}>Ver tudo</button>
           </div>
           <div className="mb-1 flex justify-between text-sm font-bold">
             <span>{habFeitos} de {hab.length} feitos</span>
             {hab.length > 0 && habFeitos === hab.length && <span>✨ tudo certo!</span>}
           </div>
-          <Progress value={hab.length ? habFeitos / hab.length : 0} tone="green" />
+          <div className="h-3 w-full overflow-hidden rounded-full bg-pink-100 dark:bg-pink-950"><div className="h-full rounded-full bg-pink-400 transition-[width] duration-500" style={{ width: `${hab.length ? (habFeitos / hab.length) * 100 : 0}%` }} /></div>
           <ul className="mt-3 grid gap-2">
             {hab.map((h) => {
               const ok = feito(data, today, h.id);
               return (
                 <li key={h.id}>
-                  <button onClick={() => update((d) => toggleCheck(d, today, h.id))} className={`flex w-full items-center gap-3 rounded-xl p-2 text-left transition active:scale-[.98] ${ok ? "bg-emerald-50 dark:bg-emerald-950/40" : h.tipo === "remedio" ? "bg-rose-50 dark:bg-rose-950/40" : "bg-mel-50 dark:bg-noite-3/60"}`} aria-pressed={ok}>
-                    <span className={`grid size-9 shrink-0 place-items-center rounded-lg border-2 ${ok ? "border-emerald-500 bg-emerald-500 text-white" : "border-mel-300 bg-white dark:border-noite-3 dark:bg-noite-2"}`}>{ok ? <Check size={18} strokeWidth={3} /> : TIPO_INFO[h.tipo].emoji}</span>
+                  <button onClick={() => update((d) => toggleCheck(d, today, h.id))} className={`flex w-full items-center gap-3 rounded-xl p-2 text-left transition active:scale-[.98] ${ok ? "bg-pink-50 dark:bg-pink-950/40" : h.tipo === "remedio" ? "bg-pink-100 dark:bg-pink-900/40" : "bg-white dark:bg-pink-950/30"}`} aria-pressed={ok}>
+                    <span className={`grid size-9 shrink-0 place-items-center rounded-lg border-2 ${ok ? "border-pink-400 bg-pink-400 text-white" : "border-pink-200 bg-white dark:border-noite-3 dark:bg-noite-2"}`}>{ok ? <Check size={18} strokeWidth={3} /> : TIPO_INFO[h.tipo].emoji}</span>
                     <span className={`flex-1 font-bold ${ok ? "line-through opacity-60" : ""}`}>{h.nome}</span>
                     {h.horario && <span className="text-xs font-bold opacity-60 tabular-nums">{h.horario}</span>}
                   </button>
@@ -76,7 +76,7 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
               );
             })}
           </ul>
-          <button onClick={() => go("cuidados")} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-mel-300 p-2.5 text-left dark:border-noite-3">
+          <button onClick={() => go("cuidados")} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-pink-300 p-2.5 text-left dark:border-pink-900">
             <span className="text-xl">🩺</span>
             <span className="min-w-0 flex-1 text-sm">
               {prox ? (

@@ -6,13 +6,13 @@ import { uid, useStore, useToday } from "@/lib/store";
 import { DIAS_GRADE_CURTO, addDays, diffDays, fmtDate, fmtShort, gradeIndex, weekdayName } from "@/lib/dates";
 import { ESPECIALIDADES, TIPO_INFO, consultasOrdenadas, feito, habitosDoDia, sequencia, toggleCheck } from "@/lib/cuidados";
 import type { Consulta, Habito, HabitoTipo } from "@/lib/types";
-import { Badge, Empty, Modal, Progress, SectionTitle } from "./ui";
+import { Badge, Empty, Modal } from "./ui";
 
 const TIPO_COR: Record<HabitoTipo, string> = {
-  remedio: "border-rose-200 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40",
-  skincare: "border-pink-200 bg-pink-50 dark:border-pink-900 dark:bg-pink-950/40",
-  cabelo: "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40",
-  outro: "border-mel-200 bg-mel-50 dark:border-noite-3 dark:bg-noite-3/50",
+  remedio: "border-pink-300 bg-pink-100 dark:border-pink-800 dark:bg-pink-900/40",
+  skincare: "border-pink-100 bg-white dark:border-pink-950 dark:bg-pink-950/30",
+  cabelo: "border-rose-100 bg-white dark:border-rose-950 dark:bg-rose-950/30",
+  outro: "border-pink-100 bg-white dark:border-pink-950 dark:bg-pink-950/30",
 };
 
 export default function Cuidados() {
@@ -50,15 +50,23 @@ export default function Cuidados() {
 
   return (
     <div className="space-y-5">
-      <SectionTitle icon={<Heart size={22} />} title="Cuidados" sub="Remédio, skincare, cabelo e consultas" />
+      <div className="mb-4 flex items-center gap-3">
+        <div className="grid size-11 place-items-center rounded-2xl bg-pink-300 text-pink-950 shadow-sm"><Heart size={22} /></div>
+        <div>
+          <h1 className="text-2xl font-black leading-tight text-pink-900 dark:text-pink-200">Cuidados 🎀</h1>
+          <p className="text-sm text-pink-800/80 dark:text-pink-200/80">Remédio, skincare, cabelo e consultas</p>
+        </div>
+      </div>
 
       {/* HOJE */}
-      <section className="card">
+      <section className="card-rosa">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="font-black">Hoje · {weekdayName(today)}, {fmtShort(today)}</h2>
           <span className="text-sm font-bold tabular-nums">{feitos}/{hoje.length}</span>
         </div>
-        <Progress value={hoje.length ? feitos / hoje.length : 0} tone="green" />
+        <div className="h-3 w-full overflow-hidden rounded-full bg-pink-100 dark:bg-pink-950">
+          <div className="h-full rounded-full bg-pink-400 transition-[width] duration-500" style={{ width: `${hoje.length ? (feitos / hoje.length) * 100 : 0}%` }} />
+        </div>
         <ul className="mt-4 space-y-2">
           {hoje.length === 0 && <Empty>Nada programado para hoje. 🌙</Empty>}
           {hoje.map((h) => {
@@ -69,7 +77,7 @@ export default function Cuidados() {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => toggle(today, h.id)}
-                    className={`grid size-12 shrink-0 place-items-center rounded-xl border-2 text-xl transition active:scale-90 ${ok ? "border-emerald-500 bg-emerald-500 text-white" : "border-mel-300 bg-white dark:border-noite-3 dark:bg-noite-2"}`}
+                    className={`grid size-12 shrink-0 place-items-center rounded-xl border-2 text-xl transition active:scale-90 ${ok ? "border-pink-400 bg-pink-400 text-white" : "border-pink-200 bg-white dark:border-pink-900 dark:bg-noite-2"}`}
                     aria-label={ok ? `Desmarcar ${h.nome}` : `Marcar ${h.nome} como feito`}
                     aria-pressed={ok}
                   >
@@ -103,7 +111,7 @@ export default function Cuidados() {
       {remedios.map((h) => {
         const seq = sequencia(data, h, today);
         return (
-          <section key={h.id} className="card">
+          <section key={h.id} className="card-rosa">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-black">💊 {h.nome}</h2>
               <Badge tone={seq > 0 ? "green" : "gray"}>{seq} {seq === 1 ? "dia seguido" : "dias seguidos"}</Badge>
@@ -112,7 +120,7 @@ export default function Cuidados() {
               {ultimos7.map((iso) => {
                 const ok = feito(data, iso, h.id);
                 return (
-                  <button key={iso} onClick={() => toggle(iso, h.id)} className={`rounded-xl p-1.5 text-center ${ok ? "bg-emerald-500 text-white" : "bg-mel-50 dark:bg-noite-3/60"} ${iso === today ? "ring-2 ring-mel-500" : ""}`} aria-label={`${weekdayName(iso)} ${fmtShort(iso)}: ${ok ? "tomado" : "não tomado"}`}>
+                  <button key={iso} onClick={() => toggle(iso, h.id)} className={`rounded-xl p-1.5 text-center ${ok ? "bg-pink-400 text-white" : "bg-white dark:bg-pink-950/40"} ${iso === today ? "ring-2 ring-pink-400" : ""}`} aria-label={`${weekdayName(iso)} ${fmtShort(iso)}: ${ok ? "tomado" : "não tomado"}`}>
                     <div className="text-[11px] font-bold">{DIAS_GRADE_CURTO[gradeIndex(iso)]}</div>
                     <div className="text-sm">{ok ? "✓" : "·"}</div>
                   </button>
@@ -125,10 +133,10 @@ export default function Cuidados() {
       })}
 
       {/* CONSULTAS */}
-      <section className="card">
+      <section className="card-rosa">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-black"><Stethoscope size={18} /> Consultas</h2>
-          <button className="btn-mel !min-h-10" onClick={() => setConForm(novaConsulta())}><Plus size={16} /> Nova</button>
+          <button className="btn-rosa !min-h-10" onClick={() => setConForm(novaConsulta())}><Plus size={16} /> Nova</button>
         </div>
         {cons.aMarcar.length + cons.proximas.length + cons.passadas.length === 0 && <Empty>Nenhuma consulta ainda. Adicione as que precisa marcar, mesmo sem data.</Empty>}
         {cons.proximas.length > 0 && (
@@ -152,7 +160,7 @@ export default function Cuidados() {
             <ul className="space-y-2">
               {cons.aMarcar.map((c) => (
                 <ConsultaRow key={c.id} c={c} onEdit={() => setConForm(c)} onDel={() => setDel({ kind: "c", id: c.id })} onDone={() => saveCon({ ...c, done: !c.done })}
-                  meta="sem data ainda" badge={<button className="inline-flex items-center gap-1 rounded-full bg-mel-500 px-2.5 py-1 text-xs font-black text-cafe" onClick={() => setConForm(c)}><CalendarPlus size={13} /> Marquei!</button>} />
+                  meta="sem data ainda" badge={<button className="inline-flex items-center gap-1 rounded-full bg-pink-300 px-2.5 py-1 text-xs font-black text-pink-950" onClick={() => setConForm(c)}><CalendarPlus size={13} /> Marquei!</button>} />
               ))}
             </ul>
           </div>
@@ -171,12 +179,12 @@ export default function Cuidados() {
       </section>
 
       {/* ROTINAS */}
-      <section className="card">
+      <section className="card-rosa">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-black">Minhas rotinas</h2>
           <button className="btn-ghost !min-h-10" onClick={() => setHabForm({ id: uid(), nome: "", tipo: "skincare", dias: [0, 1, 2, 3, 4, 5, 6], horario: "", passos: "", ativo: true })}><Plus size={16} /> Nova rotina</button>
         </div>
-        <ul className="divide-y divide-mel-100 dark:divide-noite-3">
+        <ul className="divide-y divide-pink-100 dark:divide-pink-950">
           {data.cuidados.habitos.map((h) => (
             <li key={h.id} className={`flex items-center gap-3 py-2.5 ${h.ativo ? "" : "opacity-50"}`}>
               <span className="text-xl">{TIPO_INFO[h.tipo].emoji}</span>
@@ -184,7 +192,7 @@ export default function Cuidados() {
                 <div className="truncate font-bold">{h.nome}</div>
                 <div className="flex gap-0.5 text-[10px] font-bold">
                   {DIAS_GRADE_CURTO.map((d, i) => (
-                    <span key={d} className={`rounded px-1 ${h.dias.includes(i) ? "bg-mel-200 dark:bg-mel-700/40" : "opacity-30"}`}>{d[0]}</span>
+                    <span key={d} className={`rounded px-1 ${h.dias.includes(i) ? "bg-pink-200 dark:bg-pink-800/60" : "opacity-30"}`}>{d[0]}</span>
                   ))}
                   {h.horario && <span className="ml-1 opacity-70">{h.horario}</span>}
                 </div>
@@ -223,8 +231,8 @@ export default function Cuidados() {
 
 function ConsultaRow({ c, meta, badge, onEdit, onDel, onDone }: { c: Consulta; meta: string; badge: React.ReactNode; onEdit: () => void; onDel: () => void; onDone: () => void }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl border border-mel-100 bg-mel-50/60 p-2.5 dark:border-noite-3 dark:bg-noite-3/40">
-      <input type="checkbox" className="size-6 shrink-0 accent-emerald-500" checked={c.done} onChange={onDone} aria-label="Consulta feita" />
+    <li className="flex items-center gap-3 rounded-xl border border-pink-100 bg-white p-2.5 dark:border-pink-950 dark:bg-pink-950/30">
+      <input type="checkbox" className="size-6 shrink-0 accent-pink-400" checked={c.done} onChange={onDone} aria-label="Consulta feita" />
       <div className="min-w-0 flex-1">
         <div className={`font-black ${c.done ? "line-through opacity-60" : ""}`}>{c.especialidade || "Consulta"}</div>
         <div className="text-xs font-semibold opacity-70">{meta}{c.local ? ` · ${c.local}` : ""}</div>
@@ -250,7 +258,7 @@ function HabitoForm({ initial, onClose, onSave }: { initial: Habito; onClose: ()
           <span className="label">Tipo</span>
           <div className="grid grid-cols-4 gap-2">
             {(Object.keys(TIPO_INFO) as HabitoTipo[]).map((t) => (
-              <button type="button" key={t} onClick={() => set("tipo", t)} className={`min-h-14 rounded-xl text-xs font-bold ${h.tipo === t ? "bg-mel-500 text-cafe" : "bg-white dark:bg-noite-3"}`}>
+              <button type="button" key={t} onClick={() => set("tipo", t)} className={`min-h-14 rounded-xl text-xs font-bold ${h.tipo === t ? "bg-pink-300 text-pink-950" : "bg-white dark:bg-noite-3"}`}>
                 <div className="text-lg">{TIPO_INFO[t].emoji}</div>{TIPO_INFO[t].label}
               </button>
             ))}
@@ -264,7 +272,7 @@ function HabitoForm({ initial, onClose, onSave }: { initial: Habito; onClose: ()
           <span className="label">Dias</span>
           <div className="flex flex-wrap gap-1.5">
             {DIAS_GRADE_CURTO.map((d, i) => (
-              <button type="button" key={d} onClick={() => toggleDia(i)} className={`min-h-10 min-w-11 rounded-lg text-sm font-bold ${h.dias.includes(i) ? "bg-mel-500 text-cafe" : "bg-white dark:bg-noite-3"}`}>{d}</button>
+              <button type="button" key={d} onClick={() => toggleDia(i)} className={`min-h-10 min-w-11 rounded-lg text-sm font-bold ${h.dias.includes(i) ? "bg-pink-300 text-pink-950" : "bg-white dark:bg-noite-3"}`}>{d}</button>
             ))}
           </div>
           <div className="mt-1.5 flex gap-3 text-xs font-bold">
@@ -285,7 +293,7 @@ function HabitoForm({ initial, onClose, onSave }: { initial: Habito; onClose: ()
         </label>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn-mel">Salvar</button>
+          <button type="submit" className="btn-rosa">Salvar</button>
         </div>
       </form>
     </Modal>
@@ -327,7 +335,7 @@ function ConsultaForm({ initial, onClose, onSave }: { initial: Consulta; onClose
         </label>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn-mel">Salvar</button>
+          <button type="submit" className="btn-rosa">Salvar</button>
         </div>
       </form>
     </Modal>
