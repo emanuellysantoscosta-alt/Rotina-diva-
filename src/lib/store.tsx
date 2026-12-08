@@ -47,7 +47,8 @@ export function normalize(raw: unknown): AppData {
 }
 
 /** Junta um pacote de "adicionar" (link #adicionar=) aos dados atuais, sem apagar nada. */
-export function mergeAdd(cur: AppData, add: Partial<AppData> & { substituirHabitos?: boolean }): AppData {
+export function mergeAdd(cur: AppData, addRaw: unknown): AppData {
+  const add = addRaw as Partial<AppData> & { substituirHabitos?: boolean };
   const next = { ...cur, cuidados: { ...cur.cuidados } };
   if (typeof add.nome === "string" && !cur.nome) next.nome = add.nome;
   const ac = add.cuidados;
@@ -56,12 +57,14 @@ export function mergeAdd(cur: AppData, add: Partial<AppData> & { substituirHabit
     if (Array.isArray(ac.habitos)) {
       const base = add.substituirHabitos ? [] : cur.cuidados.habitos;
       const byId = new Map(base.map((h) => [h.id, h]));
-      for (const h of ac.habitos) byId.set(h.id, h);
+      const hDef = { dias: [0, 1, 2, 3, 4, 5, 6], horario: "", passos: "", ativo: true, tipo: "outro" as const };
+      for (const h of ac.habitos) byId.set(h.id, Object.assign({}, hDef, h));
       next.cuidados.habitos = [...byId.values()];
     }
     if (Array.isArray(ac.consultas)) {
       const byId = new Map(cur.cuidados.consultas.map((c) => [c.id, c]));
-      for (const c of ac.consultas) byId.set(c.id, c);
+      const cDef = { date: "", hora: "", local: "", obs: "", done: false };
+      for (const c of ac.consultas) byId.set(c.id, Object.assign({}, cDef, c));
       next.cuidados.consultas = [...byId.values()];
     }
   }
@@ -149,16 +152,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Link de importação: ...#importar=<json em base64url>. O "#" nunca vai para o servidor.
   useEffect(() => {
     if (!ready) return;
-    const tryImport = () => {
+    const decode = async (raw: string): Promise<unknown> => {
+      // "z" no começo = JSON comprimido (deflate-raw) para caber em links curtos
+      const comprimido = raw.startsWith("z");
+      const b64 = (comprimido ? raw.slice(1) : raw).replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      if (!comprimido) return JSON.parse(new TextDecoder().decode(bytes));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return JSON.parse(await new Response(stream).text());
+    };
+    const tryImport = async () => {
       const h = window.location.hash;
       const mode = h.startsWith("#importar=") ? "importar" : h.startsWith("#adicionar=") ? "adicionar" : null;
       if (!mode) return;
+      history.replaceState(null, "", window.location.pathname + "#painel");
       try {
-        const b64 = h.slice(mode.length + 2).replace(/-/g, "+").replace(/_/g, "/");
-        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        const parsed = (await decode(h.slice(mode.length + 2))) as Record<string, unknown>;
         if (mode === "importar" && parsed && typeof parsed === "object" && "grade" in parsed) {
-          importData(parsed as AppData);
+          importData(parsed as unknown as AppData);
           setImported(true);
         } else if (mode === "adicionar" && parsed && typeof parsed === "object") {
           setData((d) => mergeAdd(d, parsed));
@@ -175,7 +186,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       } catch {
         // link inválido: ignora
       }
-      history.replaceState(null, "", window.location.pathname + "#painel");
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     };
     tryImport();
