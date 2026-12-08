@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { AppData } from "./types";
-import { defaultData } from "./defaults";
+import { defaultCuidados, defaultData } from "./defaults";
 
 const KEY = "planner-pooh:data:v1";
 // Primeiro backup importado: é para ele que o "Resetar" volta.
@@ -16,17 +16,62 @@ export function uid(): string {
 export function normalize(raw: unknown): AppData {
   const def = defaultData();
   if (!raw || typeof raw !== "object") return def;
-  const r = raw as Partial<AppData>;
+  const r = raw as Partial<AppData> & { version?: number };
+  const oldVersion = typeof r.version === "number" ? r.version : 1;
+  let grade = Array.isArray(r.grade) ? r.grade : def.grade;
+  if (oldVersion < 2) {
+    // v2: sem jiu-jitsu na rotina
+    grade = grade.map((s) => ({
+      ...s,
+      cells: s.cells.map((c) => (/jiu-?jitsu/i.test(c.text) ? { ...c, text: c.text.replace(/jiu-?jitsu\s*(\/|\+)?\s*/i, "").trim() || "Academia" } : c)),
+    }));
+  }
+  const cu = (r.cuidados || {}) as Partial<AppData["cuidados"]>;
+  const dc = defaultCuidados();
   return {
-    version: 1,
+    version: 2,
     nome: typeof r.nome === "string" ? r.nome : def.nome,
-    grade: Array.isArray(r.grade) ? r.grade : def.grade,
+    grade,
     npj: { ...def.npj, ...(r.npj || {}) },
     npjEntries: Array.isArray(r.npjEntries) ? r.npjEntries : def.npjEntries,
     eventos: Array.isArray(r.eventos) ? r.eventos : def.eventos,
     treinoMeta: typeof r.treinoMeta === "number" ? r.treinoMeta : def.treinoMeta,
     treinos: Array.isArray(r.treinos) ? r.treinos : def.treinos,
+    cuidados: {
+      habitos: Array.isArray(cu.habitos) ? cu.habitos : dc.habitos,
+      checks: cu.checks && typeof cu.checks === "object" ? cu.checks : {},
+      consultas: Array.isArray(cu.consultas) ? cu.consultas : [],
+    },
   };
+}
+
+/** Junta um pacote de "adicionar" (link #adicionar=) aos dados atuais, sem apagar nada. */
+export function mergeAdd(cur: AppData, add: Partial<AppData> & { substituirHabitos?: boolean }): AppData {
+  const next = { ...cur, cuidados: { ...cur.cuidados } };
+  if (typeof add.nome === "string" && !cur.nome) next.nome = add.nome;
+  const ac = add.cuidados;
+  if (ac) {
+    if (Array.isArray(ac.habitos)) {
+      const base = add.substituirHabitos ? [] : cur.cuidados.habitos;
+      const byId = new Map(base.map((h) => [h.id, h]));
+      for (const h of ac.habitos) byId.set(h.id, h);
+      next.cuidados.habitos = [...byId.values()];
+    }
+    if (Array.isArray(ac.consultas)) {
+      const ids = new Set(cur.cuidados.consultas.map((c) => c.id));
+      next.cuidados.consultas = [...cur.cuidados.consultas, ...ac.consultas.filter((c) => !ids.has(c.id))];
+    }
+  }
+  for (const k of ["eventos", "npjEntries", "treinos"] as const) {
+    const arr = add[k];
+    if (Array.isArray(arr)) {
+      const ids = new Set((cur[k] as { id: string }[]).map((x) => x.id));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (next as any)[k] = [...cur[k], ...(arr as { id: string }[]).filter((x) => !ids.has(x.id))];
+    }
+  }
+  if (Array.isArray(add.grade)) next.grade = add.grade;
+  return next;
 }
 
 interface Ctx {
@@ -103,13 +148,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     const tryImport = () => {
       const h = window.location.hash;
-      if (!h.startsWith("#importar=")) return;
+      const mode = h.startsWith("#importar=") ? "importar" : h.startsWith("#adicionar=") ? "adicionar" : null;
+      if (!mode) return;
       try {
-        const b64 = h.slice("#importar=".length).replace(/-/g, "+").replace(/_/g, "/");
+        const b64 = h.slice(mode.length + 2).replace(/-/g, "+").replace(/_/g, "/");
         const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
         const parsed = JSON.parse(new TextDecoder().decode(bytes));
-        if (parsed && typeof parsed === "object" && "grade" in parsed) {
+        if (mode === "importar" && parsed && typeof parsed === "object" && "grade" in parsed) {
           importData(parsed as AppData);
+          setImported(true);
+        } else if (mode === "adicionar" && parsed && typeof parsed === "object") {
+          setData((d) => mergeAdd(d, parsed));
+          setBaseline((b) => {
+            if (!b) return b;
+            const nb = mergeAdd(normalize(b), parsed);
+            try {
+              localStorage.setItem(BASE_KEY, JSON.stringify(nb));
+            } catch {}
+            return nb;
+          });
           setImported(true);
         }
       } catch {

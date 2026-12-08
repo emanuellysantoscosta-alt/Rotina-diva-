@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Dumbbell, GraduationCap, LayoutDashboard, Moon, Scale, Settings, Sun } from "lucide-react";
+import { CalendarDays, Dumbbell, GraduationCap, Heart, LayoutDashboard, Moon, Scale, Settings, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import Dashboard from "./Dashboard";
@@ -8,9 +8,10 @@ import Grade from "./Grade";
 import Npj from "./Npj";
 import Provas from "./Provas";
 import Treino from "./Treino";
+import Cuidados from "./Cuidados";
 import SettingsModal from "./SettingsModal";
 
-export type TabId = "painel" | "grade" | "npj" | "provas" | "treino";
+export type TabId = "painel" | "grade" | "npj" | "provas" | "treino" | "cuidados";
 
 const TABS: { id: TabId; label: string; short: string; icon: ReactNode }[] = [
   { id: "painel", label: "Painel Geral", short: "Painel", icon: <LayoutDashboard size={22} /> },
@@ -18,6 +19,7 @@ const TABS: { id: TabId; label: string; short: string; icon: ReactNode }[] = [
   { id: "npj", label: "Estágio NPJ", short: "NPJ", icon: <Scale size={22} /> },
   { id: "provas", label: "Provas e Entregas", short: "Provas", icon: <GraduationCap size={22} /> },
   { id: "treino", label: "Treino", short: "Treino", icon: <Dumbbell size={22} /> },
+  { id: "cuidados", label: "Cuidados", short: "Cuidados", icon: <Heart size={22} /> },
 ];
 
 function readHash(): TabId {
@@ -45,7 +47,7 @@ function useTheme() {
 
 export default function AppShell() {
   const { ready, storageOk, data, imported, clearImported } = useStore();
-  const vazio = data.eventos.length === 0 && data.npjEntries.length === 0 && data.treinos.length === 0 && !data.nome;
+  const vazio = data.eventos.length === 0 && data.npjEntries.length === 0 && data.treinos.length === 0 && data.cuidados.consultas.length === 0 && !data.nome;
   const [tab, setTab] = useState<TabId>("painel");
   const [settings, setSettings] = useState(false);
   const { dark, toggle } = useTheme();
@@ -72,7 +74,7 @@ export default function AppShell() {
           <span className="text-3xl" aria-hidden>🍯</span>
           <div>
             <div className="text-lg font-black leading-none">Planner Pooh</div>
-            <div className="text-xs text-cafe-2/70 dark:text-mel-200/70">faculdade · estágio · trabalho · treino</div>
+            <div className="text-xs text-cafe-2/70 dark:text-mel-200/70">faculdade · estágio · treino · cuidados</div>
           </div>
         </div>
         <nav className="flex flex-col gap-1">
@@ -143,20 +145,21 @@ export default function AppShell() {
               {tab === "npj" && <Npj />}
               {tab === "provas" && <Provas />}
               {tab === "treino" && <Treino />}
+              {tab === "cuidados" && <Cuidados />}
             </>
           )}
         </main>
 
         {/* Barra inferior (celular) */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-mel-200 bg-white/95 backdrop-blur md:hidden dark:border-noite-3 dark:bg-noite-2/95" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-mel-200 bg-white/95 backdrop-blur md:hidden dark:border-noite-3 dark:bg-noite-2/95" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => go(t.id)}
-              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${tab === t.id ? "text-mel-600 dark:text-mel-400" : "text-cafe-2/60 dark:text-mel-200/60"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold transition ${tab === t.id ? "text-mel-600 dark:text-mel-400" : "text-cafe-2/60 dark:text-mel-200/60"}`}
               aria-current={tab === t.id ? "page" : undefined}
             >
-              <span className={`grid h-8 w-12 place-items-center rounded-full transition ${tab === t.id ? "bg-mel-200 dark:bg-mel-700/40" : ""}`}>{t.icon}</span>
+              <span className={`grid h-8 w-11 place-items-center rounded-full transition ${tab === t.id ? "bg-mel-200 dark:bg-mel-700/40" : ""}`}>{t.icon}</span>
               {t.short}
             </button>
           ))}

@@ -42,7 +42,8 @@ export interface Evento {
   done: boolean;
 }
 
-export type Atividade = "Jiu-jitsu" | "Academia" | "Jiu-jitsu + Academia" | "Caminhada leve";
+// "Jiu-jitsu" e "Jiu-jitsu + Academia" ficam só para registros antigos.
+export type Atividade = "Academia" | "Caminhada leve" | "Cardio" | "Alongamento" | "Jiu-jitsu" | "Jiu-jitsu + Academia";
 
 export interface TreinoEntry {
   id: string;
@@ -52,8 +53,37 @@ export interface TreinoEntry {
   cumpriu: boolean;
 }
 
+export type HabitoTipo = "remedio" | "skincare" | "cabelo" | "outro";
+
+export interface Habito {
+  id: string;
+  nome: string;
+  tipo: HabitoTipo;
+  dias: number[]; // índices da grade: 0 = Segunda ... 6 = Domingo
+  horario: string; // "08:00" ou ""
+  passos: string; // um passo por linha
+  ativo: boolean;
+}
+
+export interface Consulta {
+  id: string;
+  date: string; // "" = ainda precisa marcar
+  hora: string;
+  especialidade: string;
+  local: string;
+  obs: string;
+  done: boolean;
+}
+
+export interface Cuidados {
+  habitos: Habito[];
+  /** data ISO -> ids dos hábitos feitos naquele dia */
+  checks: Record<string, string[]>;
+  consultas: Consulta[];
+}
+
 export interface AppData {
-  version: 1;
+  version: 2;
   nome: string;
   grade: Slot[];
   npj: NpjSettings;
@@ -61,4 +91,5 @@ export interface AppData {
   eventos: Evento[];
   treinoMeta: number;
   treinos: TreinoEntry[];
+  cuidados: Cuidados;
 }

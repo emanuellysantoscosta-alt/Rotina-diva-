@@ -8,8 +8,8 @@ import { DIAS_GRADE_CURTO, addDays, fmtDate, fmtShort, gradeIndex, isoWeek, week
 import type { Atividade, TreinoEntry } from "@/lib/types";
 import { Badge, Empty, Modal, Progress, SectionTitle } from "./ui";
 
-const ATIVIDADES: Atividade[] = ["Jiu-jitsu", "Academia", "Jiu-jitsu + Academia", "Caminhada leve"];
-const EMOJI: Record<Atividade, string> = { "Jiu-jitsu": "🥋", Academia: "🏋️", "Jiu-jitsu + Academia": "🔥", "Caminhada leve": "🚶" };
+const ATIVIDADES: Atividade[] = ["Academia", "Cardio", "Alongamento", "Caminhada leve"];
+const EMOJI: Record<Atividade, string> = { Academia: "🏋️", Cardio: "🏃", Alongamento: "🧘", "Caminhada leve": "🚶", "Jiu-jitsu": "🥋", "Jiu-jitsu + Academia": "🔥" };
 
 export default function Treino() {
   const { data, update } = useStore();
@@ -33,7 +33,7 @@ export default function Treino() {
 
   return (
     <div className="space-y-5">
-      <SectionTitle icon={<Dumbbell size={22} />} title="Treino" sub="Jiu-jitsu e academia, meta de seg a sex" />
+      <SectionTitle icon={<Dumbbell size={22} />} title="Treino" sub="Academia e movimento, meta de seg a sex" />
 
       <section className="card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -41,12 +41,12 @@ export default function Treino() {
           {hoje?.cumpriu && <Badge tone="green">{EMOJI[hoje.atividade]} {hoje.atividade}</Badge>}
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {(["Jiu-jitsu", "Academia", "Jiu-jitsu + Academia"] as Atividade[]).map((a) => {
+          {(["Academia", "Cardio", "Alongamento"] as Atividade[]).map((a) => {
             const on = hoje?.cumpriu && hoje.atividade === a;
             return (
               <button key={a} onClick={() => checkin(a)} className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 text-sm font-black transition active:scale-95 ${on ? "border-emerald-500 bg-emerald-500 text-white" : "border-mel-200 bg-mel-50 hover:border-emerald-400 dark:border-noite-3 dark:bg-noite-3/50"}`}>
                 <span className="text-2xl">{EMOJI[a]}</span>
-                {a === "Jiu-jitsu + Academia" ? "Ambos" : a}
+                {a}
               </button>
             );
           })}
@@ -92,7 +92,7 @@ export default function Treino() {
       <section className="card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-black">Histórico por semana</h2>
-          <button className="btn-ghost !min-h-10" onClick={() => setForm({ id: uid(), date: today, atividade: "Jiu-jitsu", obs: "", cumpriu: true })}><Plus size={16} /> Registro completo</button>
+          <button className="btn-ghost !min-h-10" onClick={() => setForm({ id: uid(), date: today, atividade: "Academia", obs: "", cumpriu: true })}><Plus size={16} /> Registro completo</button>
         </div>
         {semanas.length === 0 ? (
           <Empty>Nenhum treino registrado ainda. Faça o check-in de hoje ali em cima. 🐾</Empty>
@@ -169,7 +169,7 @@ function TreinoForm({ initial, isNew, onClose, onSave }: { initial: TreinoEntry;
         </div>
         <div>
           <label className="label" htmlFor="tobs">Observação</label>
-          <input id="tobs" className="field" value={e.obs} onChange={(x) => set("obs", x.target.value)} placeholder="Ex.: treino de guarda, perna" />
+          <input id="tobs" className="field" value={e.obs} onChange={(x) => set("obs", x.target.value)} placeholder="Ex.: treino de perna" />
         </div>
         <div className="flex items-center justify-between rounded-xl bg-mel-50 p-3 dark:bg-noite-3/60">
           <span className="font-bold">Cumpriu?</span>

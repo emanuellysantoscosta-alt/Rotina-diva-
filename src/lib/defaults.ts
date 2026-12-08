@@ -1,4 +1,4 @@
-import type { AppData, Category, Cell, Slot } from "./types";
+import type { AppData, Category, Cell, Cuidados, Slot } from "./types";
 
 export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "faculdade", label: "Faculdade" },
@@ -14,8 +14,7 @@ export const PRESETS: Cell[] = [
   { text: "FACULDADE", cat: "faculdade" },
   { text: "NPJ (Estágio)", cat: "npj" },
   { text: "TRABALHO", cat: "trabalho" },
-  { text: "Jiu-jitsu / Academia", cat: "treino" },
-  { text: "Jiu-jitsu", cat: "treino" },
+  { text: "Academia", cat: "treino" },
   { text: "Academia (treino completo)", cat: "treino" },
   { text: "Almoço + Academia rápida", cat: "treino" },
   { text: "Descanso / Caminhada leve", cat: "treino" },
@@ -23,6 +22,9 @@ export const PRESETS: Cell[] = [
   { text: "Deslocamento / Chegada em casa", cat: "outro" },
   { text: "Jantar / Relaxar / Dormir", cat: "livre" },
   { text: "Estudar", cat: "faculdade" },
+  { text: "Skincare", cat: "outro" },
+  { text: "Cuidar do cabelo", cat: "outro" },
+  { text: "Consulta médica", cat: "outro" },
   { text: "Livre", cat: "livre" },
   { text: "Descanso", cat: "livre" },
   { text: "-", cat: "livre" },
@@ -59,7 +61,7 @@ export const DEFAULT_GRADE: Slot[] = [
 
 export function defaultData(): AppData {
   return {
-    version: 1,
+    version: 2,
     nome: "",
     grade: DEFAULT_GRADE.map((s) => ({ ...s, cells: s.cells.map((x) => ({ ...x })) })),
     npj: { metaHoras: 30, metaAudiencias: 10, saldoHoras: 0, saldoAudiencias: 0 },
@@ -67,5 +69,21 @@ export function defaultData(): AppData {
     eventos: [],
     treinoMeta: 5,
     treinos: [],
+    cuidados: defaultCuidados(),
+  };
+}
+
+/** Rotinas genéricas de exemplo. Os seus dados de verdade entram por backup/link. */
+export function defaultCuidados(): Cuidados {
+  const todos = [0, 1, 2, 3, 4, 5, 6];
+  return {
+    habitos: [
+      { id: "h-sk-manha", nome: "Skincare manhã", tipo: "skincare", dias: todos, horario: "06:50", passos: "Limpeza\nHidratante\nProtetor solar", ativo: true },
+      { id: "h-sk-noite", nome: "Skincare noite", tipo: "skincare", dias: todos, horario: "22:40", passos: "Demaquilante\nLimpeza\nTratamento\nHidratante", ativo: true },
+      { id: "h-cabelo-lavar", nome: "Lavar o cabelo", tipo: "cabelo", dias: [0, 2, 4], horario: "", passos: "Shampoo\nCondicionador\nLeave-in", ativo: true },
+      { id: "h-cabelo-hidra", nome: "Hidratação / máscara capilar", tipo: "cabelo", dias: [6], horario: "", passos: "Máscara 15 min\nEnxágue\nFinalizador", ativo: true },
+    ],
+    checks: {},
+    consultas: [],
   };
 }

@@ -8,6 +8,9 @@ import { Badge, Progress, Stat } from "./ui";
 import TodayBlocks from "./TodayBlocks";
 import type { TabId } from "./AppShell";
 import { useEffect, useState } from "react";
+import { TIPO_INFO, feito, habitosDoDia, proximaConsulta, toggleCheck } from "@/lib/cuidados";
+import { diffDays as dd, weekdayName } from "@/lib/dates";
+import { Check } from "lucide-react";
 
 function saudacao(h: number) {
   if (h < 5) return "Boa madrugada";
@@ -19,7 +22,7 @@ function saudacao(h: number) {
 const toneOf = { concluido: "green", urgente: "red", atencao: "yellow", tranquilo: "green" } as const;
 
 export default function Dashboard({ go }: { go: (t: TabId) => void }) {
-  const { data } = useStore();
+  const { data, update } = useStore();
   const today = useToday();
   const [hour, setHour] = useState(12);
   useEffect(() => {
@@ -31,6 +34,10 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
   const pz = prazos(data, today);
   const tr = treinoSemana(data, today);
   const dayIdx = gradeIndex(today);
+  const hab = habitosDoDia(data, today);
+  const habFeitos = hab.filter((h) => feito(data, today, h.id)).length;
+  const prox = proximaConsulta(data, today);
+  const aMarcar = data.cuidados.consultas.filter((c) => !c.done && !c.date).length;
 
   return (
     <div className="space-y-5">
@@ -43,7 +50,45 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
         <p className="mt-1 font-semibold opacity-80">Hoje é {DIAS_GRADE[dayIdx].toLowerCase()}. Bora com calma e constância.</p>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Cuidados */}
+        <section className="card">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-black">💛 Cuidados de hoje</h2>
+            <button className="text-sm font-bold text-mel-700 dark:text-mel-400" onClick={() => go("cuidados")}>Ver tudo</button>
+          </div>
+          <div className="mb-1 flex justify-between text-sm font-bold">
+            <span>{habFeitos} de {hab.length} feitos</span>
+            {hab.length > 0 && habFeitos === hab.length && <span>✨ tudo certo!</span>}
+          </div>
+          <Progress value={hab.length ? habFeitos / hab.length : 0} tone="green" />
+          <ul className="mt-3 grid gap-2">
+            {hab.map((h) => {
+              const ok = feito(data, today, h.id);
+              return (
+                <li key={h.id}>
+                  <button onClick={() => update((d) => toggleCheck(d, today, h.id))} className={`flex w-full items-center gap-3 rounded-xl p-2 text-left transition active:scale-[.98] ${ok ? "bg-emerald-50 dark:bg-emerald-950/40" : h.tipo === "remedio" ? "bg-rose-50 dark:bg-rose-950/40" : "bg-mel-50 dark:bg-noite-3/60"}`} aria-pressed={ok}>
+                    <span className={`grid size-9 shrink-0 place-items-center rounded-lg border-2 ${ok ? "border-emerald-500 bg-emerald-500 text-white" : "border-mel-300 bg-white dark:border-noite-3 dark:bg-noite-2"}`}>{ok ? <Check size={18} strokeWidth={3} /> : TIPO_INFO[h.tipo].emoji}</span>
+                    <span className={`flex-1 font-bold ${ok ? "line-through opacity-60" : ""}`}>{h.nome}</span>
+                    {h.horario && <span className="text-xs font-bold opacity-60 tabular-nums">{h.horario}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <button onClick={() => go("cuidados")} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-mel-300 p-2.5 text-left dark:border-noite-3">
+            <span className="text-xl">🩺</span>
+            <span className="min-w-0 flex-1 text-sm">
+              {prox ? (
+                <><b>{prox.especialidade}</b> · {fmtShort(prox.date)} ({weekdayName(prox.date).toLowerCase()}){prox.hora ? ` às ${prox.hora}` : ""} · {dd(today, prox.date) === 0 ? "hoje!" : `em ${dd(today, prox.date)} dias`}</>
+              ) : (
+                <>Nenhuma consulta marcada.</>
+              )}
+              {aMarcar > 0 && <span className="block text-xs font-bold text-rose-600 dark:text-rose-300">{aMarcar} para marcar</span>}
+            </span>
+          </button>
+        </section>
+
         {/* NPJ */}
         <button onClick={() => go("npj")} className="card text-left transition hover:-translate-y-0.5">
           <div className="mb-3 flex items-center justify-between">
