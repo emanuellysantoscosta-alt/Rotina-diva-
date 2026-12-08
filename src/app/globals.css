@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-mel-50: #fffbeb;
+  --color-mel-100: #fef3c7;
+  --color-mel-200: #fde68a;
+  --color-mel-300: #fcd34d;
+  --color-mel-400: #fbbf24;
+  --color-mel-500: #f59e0b;
+  --color-mel-600: #d97706;
+  --color-mel-700: #b45309;
+  --color-cafe: #451a03;
+  --color-cafe-2: #78350f;
+  --color-noite: #1c1206;
+  --color-noite-2: #2a1c0b;
+  --color-noite-3: #3a2812;
+  --font-sans: var(--font-nunito), "Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-mel-50 text-cafe dark:bg-noite dark:text-mel-50;
+  font-family: var(--font-sans);
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* evita zoom no iPhone */
+}
+
+.field {
+  @apply w-full rounded-xl border border-mel-200 bg-white px-3 py-2.5 text-cafe outline-none transition focus:border-mel-500 focus:ring-2 focus:ring-mel-300 dark:border-noite-3 dark:bg-noite-2 dark:text-mel-50 dark:focus:ring-mel-700;
+}
+
+.label {
+  @apply mb-1 block text-xs font-bold text-cafe-2 dark:text-mel-200;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition active:scale-[.97] disabled:opacity-50;
+}
+
+.btn-mel {
+  @apply btn bg-mel-500 text-cafe shadow-sm hover:bg-mel-400;
+}
+
+.btn-ghost {
+  @apply btn border border-mel-200 bg-white text-cafe hover:bg-mel-100 dark:border-noite-3 dark:bg-noite-2 dark:text-mel-100 dark:hover:bg-noite-3;
+}
+
+.card {
+  @apply rounded-2xl border border-mel-100 bg-white p-4 shadow-[0_1px_0_#fde68a,0_8px_24px_-12px_rgba(69,26,3,.18)] dark:border-noite-3 dark:bg-noite-2 dark:shadow-none;
+}
+
+.pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,150 @@
+"use client";
+
+import { ArrowRight, CalendarClock } from "lucide-react";
+import { useStore, useToday } from "@/lib/store";
+import { npjTotals, prazos, treinoSemana, eventoStatus, STATUS_LABEL } from "@/lib/calc";
+import { DIAS_GRADE, DIAS_GRADE_CURTO, addDays, fmtShort, gradeIndex, parseISO, fmtLong } from "@/lib/dates";
+import { Badge, Progress, Stat } from "./ui";
+import TodayBlocks from "./TodayBlocks";
+import type { TabId } from "./AppShell";
+import { useEffect, useState } from "react";
+
+function saudacao(h: number) {
+  if (h < 5) return "Boa madrugada";
+  if (h < 12) return "Bom dia";
+  if (h < 18) return "Boa tarde";
+  return "Boa noite";
+}
+
+const toneOf = { concluido: "green", urgente: "red", atencao: "yellow", tranquilo: "green" } as const;
+
+export default function Dashboard({ go }: { go: (t: TabId) => void }) {
+  const { data } = useStore();
+  const today = useToday();
+  const [hour, setHour] = useState(12);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHour(new Date().getHours());
+  }, []);
+
+  const npj = npjTotals(data);
+  const pz = prazos(data, today);
+  const tr = treinoSemana(data, today);
+  const dayIdx = gradeIndex(today);
+
+  return (
+    <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-3xl bg-mel-500 p-5 text-cafe shadow-sm md:p-7">
+        <div className="absolute -right-6 -top-8 text-[120px] leading-none opacity-20 select-none" aria-hidden>🍯</div>
+        <p className="text-sm font-bold opacity-80 first-letter:uppercase">{fmtLong(parseISO(today))}</p>
+        <h1 className="mt-1 text-3xl font-black md:text-4xl">
+          {saudacao(hour)}{data.nome ? `, ${data.nome}` : ""}! 🐝
+        </h1>
+        <p className="mt-1 font-semibold opacity-80">Hoje é {DIAS_GRADE[dayIdx].toLowerCase()}. Bora com calma e constância.</p>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {/* NPJ */}
+        <button onClick={() => go("npj")} className="card text-left transition hover:-translate-y-0.5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-black">⚖️ Estágio NPJ</h2>
+            <ArrowRight size={18} className="opacity-50" />
+          </div>
+          <div className="mb-1 flex items-baseline justify-between text-sm font-bold">
+            <span>Horas</span>
+            <span className="tabular-nums">{fmtNum(npj.horas)}h / {data.npj.metaHoras}h · {(npj.pct * 100).toFixed(1).replace(".", ",")}%</span>
+          </div>
+          <Progress value={npj.pct} tone="violet" />
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Stat label="Cumpridas" value={`${fmtNum(npj.horas)}h`} />
+            <Stat label="Faltam" value={`${fmtNum(npj.horasFaltam)}h`} />
+          </div>
+          <div className="mt-3 mb-1 flex items-baseline justify-between text-sm font-bold">
+            <span>Audiências</span>
+            <span className="tabular-nums">{npj.aud} / {data.npj.metaAudiencias} · faltam {npj.audFaltam}</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5" aria-label={`${npj.aud} de ${data.npj.metaAudiencias} audiências`}>
+            {Array.from({ length: data.npj.metaAudiencias }).map((_, i) => (
+              <span key={i} className={`grid size-6 place-items-center rounded-full text-xs ${i < npj.aud ? "bg-violet-500 text-white" : "bg-mel-100 dark:bg-noite-3"}`}>
+                {i < npj.aud ? "✓" : ""}
+              </span>
+            ))}
+          </div>
+        </button>
+
+        {/* Prazos */}
+        <button onClick={() => go("provas")} className="card text-left transition hover:-translate-y-0.5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-black">📚 Faculdade — Prazos</h2>
+            <ArrowRight size={18} className="opacity-50" />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Stat label="Próximos 7 dias" value={pz.em7} />
+            <Stat label="Próximos 30 dias" value={pz.em30} />
+          </div>
+          <div className="mt-3 space-y-2">
+            {pz.proximos.length === 0 && <p className="text-sm text-cafe-2/70 dark:text-mel-200/70">Nenhum prazo pela frente. 🎉</p>}
+            {pz.proximos.map(({ e, dias }) => {
+              const st = eventoStatus(e, today);
+              return (
+                <div key={e.id} className="flex items-center gap-3 rounded-xl bg-mel-50 p-2 dark:bg-noite-3/60">
+                  <div className="w-12 shrink-0 text-center">
+                    <div className="text-lg font-black leading-none tabular-nums">{dias}</div>
+                    <div className="text-[10px] font-bold opacity-70">{dias === 1 ? "dia" : "dias"}</div>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-bold">{e.materia}</div>
+                    <div className="truncate text-xs opacity-70">{fmtShort(e.date)} · {e.tipo}{e.desc && e.desc !== "-" ? ` · ${e.desc}` : ""}</div>
+                  </div>
+                  <Badge tone={toneOf[st.status]}>{STATUS_LABEL[st.status].split(" ")[0]}</Badge>
+                </div>
+              );
+            })}
+          </div>
+        </button>
+
+        {/* Treino */}
+        <button onClick={() => go("treino")} className="card text-left transition hover:-translate-y-0.5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-black">🐾 Treino</h2>
+            {tr.bateu ? <Badge tone="green">✅ Meta batida!</Badge> : <Badge tone="red">❌ Ainda não</Badge>}
+          </div>
+          <div className="mb-1 flex items-baseline justify-between text-sm font-bold">
+            <span>Semana {tr.semana} (seg-sex)</span>
+            <span className="tabular-nums">{tr.feitos} / {data.treinoMeta} dias</span>
+          </div>
+          <Progress value={data.treinoMeta ? tr.feitos / data.treinoMeta : 0} tone="green" />
+          <div className="mt-3 grid grid-cols-5 gap-1.5">
+            {[0, 1, 2, 3, 4].map((i) => {
+              const iso = addDays(tr.monday, i);
+              const ok = tr.dias.includes(iso);
+              const isToday = iso === today;
+              return (
+                <div key={i} className={`rounded-xl p-2 text-center ${ok ? "bg-emerald-500 text-white" : "bg-mel-50 dark:bg-noite-3/60"} ${isToday ? "ring-2 ring-mel-500" : ""}`}>
+                  <div className="text-xs font-bold">{DIAS_GRADE_CURTO[i]}</div>
+                  <div className="text-base">{ok ? "✓" : "·"}</div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Stat label="Treinados" value={tr.feitos} />
+            <Stat label="Faltam" value={tr.faltam} />
+          </div>
+        </button>
+      </div>
+
+      <section className="card">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-lg font-black"><CalendarClock size={20} /> Seu dia — {DIAS_GRADE[dayIdx]}</h2>
+          <button className="text-sm font-bold text-mel-700 dark:text-mel-400" onClick={() => go("grade")}>Ver semana</button>
+        </div>
+        <TodayBlocks grade={data.grade} dayIdx={dayIdx} />
+      </section>
+    </div>
+  );
+}
+
+export function fmtNum(n: number) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
+}
