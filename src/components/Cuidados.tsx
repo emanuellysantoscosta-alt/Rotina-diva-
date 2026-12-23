@@ -1,12 +1,12 @@
 "use client";
 
-import { CalendarPlus, Check, ChevronDown, Heart, Pencil, Plus, Stethoscope, Trash2 } from "lucide-react";
+import { CalendarPlus, Check, ChevronDown, Pencil, Plus, Stethoscope, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { uid, useStore, useToday } from "@/lib/store";
 import { DIAS_GRADE_CURTO, addDays, diffDays, fmtDate, fmtShort, gradeIndex, todayISO, weekdayName } from "@/lib/dates";
 import { ESPECIALIDADES, TIPO_INFO, caiNoDia, consultasOrdenadas, feito, habitosDoDia, periodoTexto, porPeriodo, proximaData, sequencia, toggleCheck } from "@/lib/cuidados";
 import type { Consulta, Habito, HabitoTipo } from "@/lib/types";
-import { Badge, Empty, Modal } from "./ui";
+import { Badge, Empty, Modal, Personagem } from "./ui";
 
 const TIPO_COR: Record<HabitoTipo, string> = {
   remedio: "border-pink-300 bg-pink-100 dark:border-pink-800 dark:bg-pink-900/40",
@@ -51,7 +51,7 @@ export default function Cuidados() {
   return (
     <div className="space-y-5">
       <div className="mb-4 flex items-center gap-3">
-        <div className="grid size-11 place-items-center rounded-2xl bg-pink-300 text-pink-950 shadow-sm"><Heart size={22} /></div>
+        <Personagem id="cuidados" className="-my-2 h-24 w-auto" />
         <div>
           <h1 className="text-2xl font-black leading-tight text-pink-900 dark:text-pink-200">Cuidados 🎀</h1>
           <p className="text-sm text-pink-800/80 dark:text-pink-200/80">Remédio, skincare, cabelo e consultas</p>

@@ -71,9 +71,10 @@ export function Progress({ value, tone = "mel" }: { value: number; tone?: "mel" 
  */
 export const PERSONAGENS = {
   painel: "vestido.webp",
-  faculdade: "faculdade.webp",
-  cuidados: null,
-  treino: null,
+  faculdade: "faculdade-marvel.webp",
+  npj: "faculdade.webp",
+  cuidados: "toalha.webp",
+  treino: "academia.webp",
 } as const satisfies Record<string, string | null>;
 export type PersonagemId = keyof typeof PERSONAGENS;
 

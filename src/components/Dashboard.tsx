@@ -44,7 +44,7 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#f2c4c8] via-[#f8dfe1] to-[#fcefeb] p-5 text-cafe ring-1 ring-mel-200 dark:from-[#4a2a30] dark:via-[#3a2328] dark:to-noite-2 dark:text-mel-50 dark:ring-noite-3 shadow-sm md:p-7">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#efb5bc] via-[#f6d3d7] to-[#fbe9e8] p-5 text-cafe ring-1 ring-mel-200 dark:from-[#4a2a30] dark:via-[#3a2328] dark:to-noite-2 dark:text-mel-50 dark:ring-noite-3 shadow-sm md:p-7">
         <Personagem id="painel" className="absolute -bottom-24 right-2 h-56 w-auto md:right-8 md:h-64" />
         <div className="relative pr-24 md:pr-40">
         <p className="text-sm font-bold opacity-80 first-letter:uppercase">{fmtLong(parseISO(today))}</p>

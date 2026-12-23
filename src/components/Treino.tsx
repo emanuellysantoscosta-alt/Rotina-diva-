@@ -33,7 +33,7 @@ export default function Treino() {
 
   return (
     <div className="space-y-5">
-      <SectionTitle icon={<Dumbbell size={22} />} title="Treino" sub="Academia e movimento, meta de seg a sex" />
+      <SectionTitle personagem="treino" icon={<Dumbbell size={22} />} title="Treino" sub="Academia e movimento, meta de seg a sex" />
 
       <section className="card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
