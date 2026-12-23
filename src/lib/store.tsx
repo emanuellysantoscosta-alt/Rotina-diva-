@@ -50,7 +50,7 @@ export function normalize(raw: unknown): AppData {
 
 /** Junta um pacote de "adicionar" (link #adicionar=) aos dados atuais, sem apagar nada. */
 export function mergeAdd(cur: AppData, addRaw: unknown): AppData {
-  const add = addRaw as Partial<AppData> & { substituirHabitos?: boolean };
+  const add = addRaw as Partial<AppData> & { substituirHabitos?: boolean; removerHabitos?: string[] };
   const next = { ...cur, cuidados: { ...cur.cuidados } };
   if (typeof add.nome === "string" && !cur.nome) next.nome = add.nome;
   const ac = add.cuidados;
@@ -62,6 +62,10 @@ export function mergeAdd(cur: AppData, addRaw: unknown): AppData {
       const hDef = { dias: [0, 1, 2, 3, 4, 5, 6], horario: "", passos: "", ativo: true, tipo: "outro" as const };
       for (const h of ac.habitos) byId.set(h.id, Object.assign({}, hDef, h));
       next.cuidados.habitos = [...byId.values()];
+    }
+    if (Array.isArray(add.removerHabitos)) {
+      const fora = new Set(add.removerHabitos);
+      next.cuidados.habitos = next.cuidados.habitos.filter((h) => !fora.has(h.id));
     }
     if (Array.isArray(ac.consultas)) {
       const byId = new Map(cur.cuidados.consultas.map((c) => [c.id, c]));

@@ -6,29 +6,29 @@ import type { Category } from "@/lib/types";
 
 export const CAT_STYLE: Record<Category, { cell: string; dot: string; chip: string }> = {
   faculdade: {
-    cell: "bg-sky-100 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-100 dark:border-sky-900",
-    dot: "bg-sky-500",
-    chip: "bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-100",
+    cell: "bg-[#efe0ec] text-[#5b3556] border-[#e2c9dd] dark:bg-[#3a2436] dark:text-[#f1dcec] dark:border-[#4d3048]",
+    dot: "bg-[#b17aa7]",
+    chip: "bg-[#efe0ec] text-[#5b3556] dark:bg-[#3a2436] dark:text-[#f1dcec]",
   },
   npj: {
-    cell: "bg-violet-100 text-violet-900 border-violet-200 dark:bg-violet-950/60 dark:text-violet-100 dark:border-violet-900",
-    dot: "bg-violet-500",
-    chip: "bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-100",
+    cell: "bg-[#e6e0f1] text-[#463a66] border-[#d6cdea] dark:bg-[#2c2640] dark:text-[#e4def3] dark:border-[#3d3456]",
+    dot: "bg-[#9384c0]",
+    chip: "bg-[#e6e0f1] text-[#463a66] dark:bg-[#2c2640] dark:text-[#e4def3]",
   },
   trabalho: {
-    cell: "bg-orange-100 text-orange-900 border-orange-200 dark:bg-orange-950/60 dark:text-orange-100 dark:border-orange-900",
-    dot: "bg-orange-500",
-    chip: "bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-100",
+    cell: "bg-[#f8e2d7] text-[#6e3b2a] border-[#efcfbf] dark:bg-[#3d2620] dark:text-[#f6dfd4] dark:border-[#553429]",
+    dot: "bg-[#d99a7e]",
+    chip: "bg-[#f8e2d7] text-[#6e3b2a] dark:bg-[#3d2620] dark:text-[#f6dfd4]",
   },
   treino: {
-    cell: "bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-100 dark:border-emerald-900",
-    dot: "bg-emerald-500",
-    chip: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-100",
+    cell: "bg-[#e4ebdf] text-[#3d5240] border-[#d3decc] dark:bg-[#24302a] dark:text-[#dfe9dc] dark:border-[#33443a]",
+    dot: "bg-[#8fa889]",
+    chip: "bg-[#e4ebdf] text-[#3d5240] dark:bg-[#24302a] dark:text-[#dfe9dc]",
   },
   livre: {
-    cell: "bg-stone-100 text-stone-600 border-stone-200 dark:bg-stone-800/60 dark:text-stone-300 dark:border-stone-700",
-    dot: "bg-stone-400",
-    chip: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200",
+    cell: "bg-[#f4eeec] text-[#7a6a6c] border-[#e9dfdd] dark:bg-stone-800/60 dark:text-stone-300 dark:border-stone-700",
+    dot: "bg-[#c9b8b8]",
+    chip: "bg-[#f4eeec] text-[#6b5b5d] dark:bg-stone-800 dark:text-stone-200",
   },
   outro: {
     cell: "bg-mel-100 text-cafe border-mel-200 dark:bg-noite-3 dark:text-mel-100 dark:border-noite-3",
@@ -69,7 +69,7 @@ export function SectionTitle({ icon, title, sub, right }: { icon: ReactNode; tit
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-center gap-3">
-        <div className="grid size-11 place-items-center rounded-2xl bg-mel-500 text-cafe shadow-sm">{icon}</div>
+        <div className="grid size-11 place-items-center rounded-2xl bg-mel-300 text-cafe shadow-sm">{icon}</div>
         <div>
           <h1 className="text-2xl font-black leading-tight">{title}</h1>
           {sub && <p className="text-sm text-cafe-2/80 dark:text-mel-200/80">{sub}</p>}

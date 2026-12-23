@@ -74,9 +74,9 @@ export default function AppShell() {
       {/* Lateral (desktop) */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-mel-200 bg-white/70 p-4 md:flex dark:border-noite-3 dark:bg-noite-2/60">
         <div className="mb-6 flex items-center gap-2 px-2">
-          <span className="text-3xl" aria-hidden>🍯</span>
+          <span className="text-3xl" aria-hidden>🌷</span>
           <div>
-            <div className="text-lg font-black leading-none">Planner Pooh</div>
+            <div className="text-lg font-black leading-none">Planner Rosé</div>
             <div className="text-xs text-cafe-2/70 dark:text-mel-200/70">faculdade · estágio · treino · cuidados</div>
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function AppShell() {
             <button
               key={t.id}
               onClick={() => go(t.id)}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left font-bold transition ${tab === t.id ? (t.id === "cuidados" ? "bg-pink-300 text-pink-950 shadow-sm" : "bg-mel-500 text-cafe shadow-sm") : "text-cafe-2 hover:bg-mel-100 dark:text-mel-100 dark:hover:bg-noite-3"}`}
+              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left font-bold transition ${tab === t.id ? (t.id === "cuidados" ? "bg-mel-300 text-cafe shadow-sm" : "bg-mel-300 text-cafe shadow-sm") : "text-cafe-2 hover:bg-mel-100 dark:text-mel-100 dark:hover:bg-noite-3"}`}
             >
               {t.icon}
               {t.label}
@@ -106,7 +106,7 @@ export default function AppShell() {
         {/* Topo (celular) */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-mel-200 bg-mel-50/90 px-4 py-2 backdrop-blur md:hidden dark:border-noite-3 dark:bg-noite/90" style={{ paddingTop: "calc(env(safe-area-inset-top) + .5rem)" }}>
           <div className="flex items-center gap-2 font-black">
-            <span className="text-2xl" aria-hidden>🍯</span> Planner Pooh
+            <span className="text-2xl" aria-hidden>🌷</span> Planner Rosé
           </div>
           <div className="flex gap-1">
             <button className="grid size-11 place-items-center rounded-xl hover:bg-mel-100 dark:hover:bg-noite-3" onClick={toggle} aria-label="Alternar tema">
@@ -133,7 +133,7 @@ export default function AppShell() {
           {ready && vazio && (
             <div className="card mb-4 flex flex-wrap items-center justify-between gap-3 border-mel-300 bg-mel-100 dark:bg-noite-3">
               <div>
-                <div className="font-black">🍯 Primeira vez neste aparelho?</div>
+                <div className="font-black">🌷 Primeira vez neste aparelho?</div>
                 <div className="text-sm">Copie seus dados e toque em “Colar meus dados” para trazer sua grade, provas, NPJ e cuidados.</div>
                 {colarMsg && <div className="mt-1 text-sm font-bold text-rose-700 dark:text-rose-300">{colarMsg}</div>}
               </div>
@@ -144,7 +144,7 @@ export default function AppShell() {
             </div>
           )}
           {!ready ? (
-            <div className="grid h-64 place-items-center text-cafe-2/60">Carregando seu mel… 🍯</div>
+            <div className="grid h-64 place-items-center text-cafe-2/60">Carregando… 🌷</div>
           ) : (
             <>
               {tab === "painel" && <Dashboard go={go} />}
@@ -163,7 +163,7 @@ export default function AppShell() {
             <button
               key={t.id}
               onClick={() => go(t.id)}
-              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold transition ${tab === t.id ? (t.id === "cuidados" ? "text-pink-500 dark:text-pink-300" : "text-mel-600 dark:text-mel-400") : "text-cafe-2/60 dark:text-mel-200/60"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold transition ${tab === t.id ? (t.id === "cuidados" ? "text-mel-700 dark:text-mel-300" : "text-mel-700 dark:text-mel-300") : "text-cafe-2/60 dark:text-mel-200/60"}`}
               aria-current={tab === t.id ? "page" : undefined}
             >
               <span className={`grid h-8 w-11 place-items-center rounded-full transition ${tab === t.id ? (t.id === "cuidados" ? "bg-pink-100 dark:bg-pink-900/50" : "bg-mel-200 dark:bg-mel-700/40") : ""}`}>{t.icon}</span>

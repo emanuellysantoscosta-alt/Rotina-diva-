@@ -48,7 +48,7 @@ export default function TodayBlocks({ grade, dayIdx, highlightNow = true }: { gr
             </div>
             <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
               <span className="font-bold">{cell.text || "—"}</span>
-              {active && <span className="shrink-0 rounded-full bg-mel-500 px-2 py-0.5 text-[11px] font-black text-cafe">AGORA</span>}
+              {active && <span className="shrink-0 rounded-full bg-mel-300 px-2 py-0.5 text-[11px] font-black text-cafe">AGORA</span>}
             </div>
           </li>
         );

@@ -10,7 +10,7 @@ import { emFerias, gradeVisivel } from "@/lib/ferias";
 import FeriasControl from "./Ferias";
 import type { TabId } from "./AppShell";
 import { useEffect, useState } from "react";
-import { TIPO_INFO, feito, habitosDoDia, proximaConsulta, toggleCheck } from "@/lib/cuidados";
+import { TIPO_INFO, feito, habitosDoDia, porPeriodo, proximaConsulta, toggleCheck } from "@/lib/cuidados";
 import { diffDays as dd, weekdayName } from "@/lib/dates";
 import { Check } from "lucide-react";
 
@@ -44,11 +44,11 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-3xl bg-mel-500 p-5 text-cafe shadow-sm md:p-7">
-        <div className="absolute -right-6 -top-8 text-[120px] leading-none opacity-20 select-none" aria-hidden>🍯</div>
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#f3d3d2] via-[#f8e7e4] to-[#fbf1ea] p-5 text-cafe ring-1 ring-mel-200 dark:from-[#4a2a30] dark:via-[#3a2328] dark:to-noite-2 dark:text-mel-50 dark:ring-noite-3 shadow-sm md:p-7">
+        <div className="absolute -right-6 -top-8 text-[120px] leading-none opacity-25 select-none" aria-hidden>🌷</div>
         <p className="text-sm font-bold opacity-80 first-letter:uppercase">{fmtLong(parseISO(today))}</p>
         <h1 className="mt-1 text-3xl font-black md:text-4xl">
-          {saudacao(hour)}{data.nome ? `, ${data.nome}` : ""}! 🐝
+          {saudacao(hour)}{data.nome ? `, ${data.nome}` : ""}! 🌸
         </h1>
         <p className="mt-1 font-semibold opacity-80">Hoje é {DIAS_GRADE[dayIdx].toLowerCase()}. Bora com calma e constância.</p>
       </section>
@@ -67,8 +67,11 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
             {hab.length > 0 && habFeitos === hab.length && <span>✨ tudo certo!</span>}
           </div>
           <div className="h-3 w-full overflow-hidden rounded-full bg-pink-100 dark:bg-pink-950"><div className="h-full rounded-full bg-pink-400 transition-[width] duration-500" style={{ width: `${hab.length ? (habFeitos / hab.length) * 100 : 0}%` }} /></div>
-          <ul className="mt-3 grid gap-2">
-            {hab.map((h) => {
+          {porPeriodo(hab).map((g) => (
+            <div key={g.id} className="mt-3">
+              <h3 className="mb-1.5 text-xs font-black uppercase tracking-wider text-pink-700 dark:text-pink-300">{g.titulo}</h3>
+              <ul className="grid gap-2">
+            {g.habitos.map((h) => {
               const ok = feito(data, today, h.id);
               return (
                 <li key={h.id}>
@@ -81,6 +84,8 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
               );
             })}
           </ul>
+            </div>
+          ))}
           <button onClick={() => go("cuidados")} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-pink-300 p-2.5 text-left dark:border-pink-900">
             <span className="text-xl">🩺</span>
             <span className="min-w-0 flex-1 text-sm">

@@ -24,7 +24,7 @@ export default function SettingsModal({ open, onClose }: { open: boolean; onClos
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `planner-pooh-backup-${todayISO()}.json`;
+      a.download = `planner-backup-${todayISO()}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
