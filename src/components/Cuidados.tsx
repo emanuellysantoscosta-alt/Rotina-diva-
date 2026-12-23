@@ -1,12 +1,12 @@
 "use client";
 
-import { CalendarPlus, Check, ChevronDown, Heart, Pencil, Plus, Stethoscope, Trash2 } from "lucide-react";
+import { CalendarPlus, Check, ChevronDown, Pencil, Plus, Stethoscope, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { uid, useStore, useToday } from "@/lib/store";
 import { DIAS_GRADE_CURTO, addDays, diffDays, fmtDate, fmtShort, gradeIndex, todayISO, weekdayName } from "@/lib/dates";
-import { ESPECIALIDADES, TIPO_INFO, consultasOrdenadas, feito, habitosDoDia, proximaData, sequencia, toggleCheck } from "@/lib/cuidados";
+import { ESPECIALIDADES, TIPO_INFO, caiNoDia, consultasOrdenadas, feito, habitosDoDia, periodoTexto, porPeriodo, proximaData, sequencia, toggleCheck } from "@/lib/cuidados";
 import type { Consulta, Habito, HabitoTipo } from "@/lib/types";
-import { Badge, Empty, Modal } from "./ui";
+import { Badge, Empty, Modal, Personagem } from "./ui";
 
 const TIPO_COR: Record<HabitoTipo, string> = {
   remedio: "border-pink-300 bg-pink-100 dark:border-pink-800 dark:bg-pink-900/40",
@@ -51,7 +51,7 @@ export default function Cuidados() {
   return (
     <div className="space-y-5">
       <div className="mb-4 flex items-center gap-3">
-        <div className="grid size-11 place-items-center rounded-2xl bg-pink-300 text-pink-950 shadow-sm"><Heart size={22} /></div>
+        <Personagem id="cuidados" className="-my-2 h-24 w-auto" />
         <div>
           <h1 className="text-2xl font-black leading-tight text-pink-900 dark:text-pink-200">Cuidados 🎀</h1>
           <p className="text-sm text-pink-800/80 dark:text-pink-200/80">Remédio, skincare, cabelo e consultas</p>
@@ -67,9 +67,12 @@ export default function Cuidados() {
         <div className="h-3 w-full overflow-hidden rounded-full bg-pink-100 dark:bg-pink-950">
           <div className="h-full rounded-full bg-pink-400 transition-[width] duration-500" style={{ width: `${hoje.length ? (feitos / hoje.length) * 100 : 0}%` }} />
         </div>
-        <ul className="mt-4 space-y-2">
-          {hoje.length === 0 && <Empty>Nada programado para hoje. 🌙</Empty>}
-          {hoje.map((h) => {
+        {hoje.length === 0 && <div className="mt-4"><Empty>Nada programado para hoje. 🌙</Empty></div>}
+        {porPeriodo(hoje).map((g) => (
+        <div key={g.id} className="mt-4">
+        <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-pink-700 dark:text-pink-300">{g.titulo}</h3>
+        <ul className="space-y-2">
+          {g.habitos.map((h) => {
             const ok = feito(data, today, h.id);
             const passos = h.passos.split("\n").map((x) => x.trim()).filter(Boolean);
             return (
@@ -105,6 +108,8 @@ export default function Cuidados() {
             );
           })}
         </ul>
+        </div>
+        ))}
       </section>
 
       {/* REMÉDIO */}
@@ -188,8 +193,11 @@ export default function Cuidados() {
           <button className="btn-ghost !min-h-10" onClick={() => setHabForm({ id: uid(), nome: "", tipo: "skincare", dias: [0, 1, 2, 3, 4, 5, 6], horario: "", passos: "", ativo: true })}><Plus size={16} /> Nova rotina</button>
         </div>
         <ul className="divide-y divide-pink-100 dark:divide-pink-950">
-          {data.cuidados.habitos.map((h) => (
-            <li key={h.id} className={`flex items-center gap-3 py-2.5 ${h.ativo ? "" : "opacity-50"}`}>
+          {data.cuidados.habitos.map((h) => {
+            const terminou = !!h.ate && h.ate < today;
+            const periodo = periodoTexto(h, fmtShort);
+            return (
+            <li key={h.id} className={`flex items-center gap-3 py-2.5 ${h.ativo && !terminou ? "" : "opacity-50"}`}>
               <span className="text-xl">{TIPO_INFO[h.tipo].emoji}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-bold">{h.nome}</div>
@@ -202,11 +210,18 @@ export default function Cuidados() {
                     <span className="ml-1 opacity-70">a cada {h.aCadaSemanas} sem. · próx. {(() => { const n = proximaData(h, today); return n ? fmtShort(n) : "—"; })()}</span>
                   )}
                 </div>
+                {(periodo || terminou) && (
+                  <div className="mt-0.5 text-[11px] font-semibold opacity-70">
+                    {terminou ? `terminou em ${fmtShort(h.ate!)}` : periodo}
+                    {!terminou && h.desde && !caiNoDia(h, today) && h.desde > today ? " · começa logo" : ""}
+                  </div>
+                )}
               </div>
               <button className="grid size-9 place-items-center rounded-lg hover:bg-mel-100 dark:hover:bg-noite-3" onClick={() => setHabForm(h)} aria-label="Editar"><Pencil size={15} /></button>
               <button className="grid size-9 place-items-center rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950" onClick={() => setDel({ kind: "h", id: h.id })} aria-label="Excluir"><Trash2 size={15} /></button>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </section>
 
@@ -315,19 +330,24 @@ function HabitoForm({ initial, onClose, onSave }: { initial: Habito; onClose: ()
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="hr">Repetir</label>
-            <select id="hr" className="field" value={h.aCadaSemanas || 1} onChange={(e) => { const n = Number(e.target.value); setH((x) => ({ ...x, aCadaSemanas: n > 1 ? n : undefined, desde: n > 1 ? x.desde || todayISO() : undefined })); }}>
+            <select id="hr" className="field" value={h.aCadaSemanas || 1} onChange={(e) => { const n = Number(e.target.value); setH((x) => ({ ...x, aCadaSemanas: n > 1 ? n : undefined, desde: n > 1 ? x.desde || todayISO() : x.desde })); }}>
               <option value={1}>Toda semana</option>
               <option value={2}>A cada 2 semanas</option>
               <option value={3}>A cada 3 semanas</option>
               <option value={4}>A cada 4 semanas</option>
             </select>
           </div>
-          {h.aCadaSemanas && h.aCadaSemanas > 1 ? (
-            <div>
-              <label className="label" htmlFor="hd">A partir de</label>
-              <input id="hd" type="date" className="field" value={h.desde || ""} onChange={(e) => set("desde", e.target.value)} />
-            </div>
-          ) : <div />}
+          <div />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="hd">Começa em{h.aCadaSemanas && h.aCadaSemanas > 1 ? "" : " (opcional)"}</label>
+            <input id="hd" type="date" className="field" value={h.desde || ""} onChange={(e) => set("desde", e.target.value || undefined)} />
+          </div>
+          <div>
+            <label className="label" htmlFor="ha">Termina em (opcional)</label>
+            <input id="ha" type="date" className="field" value={h.ate || ""} onChange={(e) => set("ate", e.target.value || undefined)} />
+          </div>
         </div>
         <div>
           <label className="label" htmlFor="hh">Horário (opcional)</label>

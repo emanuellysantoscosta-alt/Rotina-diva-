@@ -24,6 +24,8 @@ export const ESPECIALIDADES = [
 /** O hábito cai nesta data? (dia da semana + repetição a cada N semanas) */
 export function caiNoDia(h: Habito, iso: string): boolean {
   if (!h.dias.includes(gradeIndex(iso))) return false;
+  if (h.desde && iso < h.desde) return false;
+  if (h.ate && iso > h.ate) return false;
   if (h.aCadaSemanas && h.aCadaSemanas > 1 && h.desde) {
     const dias = diffDays(h.desde, iso);
     if (dias < 0) return false;
@@ -40,8 +42,40 @@ export function habitosDoDia(d: AppData, iso: string): Habito[] {
     .sort((a, b) => {
       // remédio primeiro, depois por horário
       if ((a.tipo === "remedio") !== (b.tipo === "remedio")) return a.tipo === "remedio" ? -1 : 1;
-      return (a.horario || "99") < (b.horario || "99") ? -1 : 1;
+      const ha = a.horario || "99";
+      const hb = b.horario || "99";
+      return ha === hb ? 0 : ha < hb ? -1 : 1;
     });
+}
+
+export interface GrupoDoDia {
+  id: "manha" | "tarde" | "noite" | "livre";
+  titulo: string;
+  habitos: Habito[];
+}
+
+/** Separa os hábitos do dia por período (manhã, tarde, noite, sem horário). */
+export function porPeriodo(habitos: Habito[]): GrupoDoDia[] {
+  const grupos: GrupoDoDia[] = [
+    { id: "manha", titulo: "☀️ Manhã", habitos: [] },
+    { id: "tarde", titulo: "🌤️ Tarde", habitos: [] },
+    { id: "noite", titulo: "🌙 Noite", habitos: [] },
+    { id: "livre", titulo: "✨ Quando der", habitos: [] },
+  ];
+  for (const h of habitos) {
+    const hora = h.horario ? Number(h.horario.slice(0, 2)) : NaN;
+    const g = Number.isNaN(hora) ? grupos[3] : hora < 12 ? grupos[0] : hora < 18 ? grupos[1] : grupos[2];
+    g.habitos.push(h);
+  }
+  return grupos.filter((g) => g.habitos.length > 0);
+}
+
+/** Texto curto do período em que a rotina vale ("22/12 a 07/01", "a partir de 08/01"…). */
+export function periodoTexto(h: Habito, fmt: (iso: string) => string): string {
+  if (h.desde && h.ate) return `${fmt(h.desde)} a ${fmt(h.ate)}`;
+  if (h.ate) return `até ${fmt(h.ate)}`;
+  if (h.desde && !(h.aCadaSemanas && h.aCadaSemanas > 1)) return `a partir de ${fmt(h.desde)}`;
+  return "";
 }
 
 export function feito(d: AppData, iso: string, id: string): boolean {

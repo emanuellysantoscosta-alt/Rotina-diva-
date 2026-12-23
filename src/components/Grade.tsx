@@ -56,7 +56,7 @@ export default function Grade() {
               <button
                 key={d}
                 onClick={() => setDay(i)}
-                className={`relative min-h-11 min-w-14 shrink-0 rounded-xl px-3 text-sm font-black transition ${day === i ? "bg-mel-500 text-cafe shadow-sm" : "bg-white text-cafe-2 dark:bg-noite-2 dark:text-mel-100"}`}
+                className={`relative min-h-11 min-w-14 shrink-0 rounded-xl px-3 text-sm font-black transition ${day === i ? "bg-mel-300 text-cafe shadow-sm" : "bg-white text-cafe-2 dark:bg-noite-2 dark:text-mel-100"}`}
               >
                 {d}
                 {i === todayIdx && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-rose-500" aria-label="hoje" />}
@@ -93,7 +93,7 @@ export default function Grade() {
               <tr>
                 <th className="w-28 p-2 text-left text-xs font-black">HORÁRIO</th>
                 {DIAS_GRADE_CURTO.map((d, i) => (
-                  <th key={d} className={`rounded-xl p-2 text-center font-black ${i === todayIdx ? "bg-mel-500 text-cafe" : "bg-mel-100 dark:bg-noite-3"}`}>
+                  <th key={d} className={`rounded-xl p-2 text-center font-black ${i === todayIdx ? "bg-mel-300 text-cafe" : "bg-mel-100 dark:bg-noite-3"}`}>
                     {d}
                     {i === todayIdx && <div className="text-[10px]">HOJE</div>}
                   </th>

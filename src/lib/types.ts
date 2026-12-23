@@ -65,7 +65,10 @@ export interface Habito {
   ativo: boolean;
   /** Repetir só a cada N semanas, contando a partir de `desde` (ex.: spa day quinzenal). */
   aCadaSemanas?: number;
+  /** Começa nesta data (YYYY-MM-DD). Vazio = desde sempre. */
   desde?: string;
+  /** Termina nesta data, inclusive (YYYY-MM-DD). Vazio = sem fim. */
+  ate?: string;
   /** Não mostrar no dia em que este outro hábito (id) também cai. */
   substituidoPor?: string;
 }

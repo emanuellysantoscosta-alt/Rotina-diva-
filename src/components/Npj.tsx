@@ -39,7 +39,7 @@ export default function Npj() {
 
   return (
     <div className="space-y-5">
-      <SectionTitle icon={<Scale size={22} />} title="Estágio NPJ" sub="Horas e audiências somam sozinhas" right={<button className="btn-mel" onClick={() => setForm(novo())}><Plus size={18} /> Lançar</button>} />
+      <SectionTitle personagem="npj" icon={<Scale size={22} />} title="Estágio NPJ" sub="Horas e audiências somam sozinhas" right={<button className="btn-mel" onClick={() => setForm(novo())}><Plus size={18} /> Lançar</button>} />
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="card">

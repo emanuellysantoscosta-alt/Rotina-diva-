@@ -7,9 +7,9 @@ const nunito = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800",
 const BASE = process.env.BASE_PATH || "";
 
 export const metadata: Metadata = {
-  title: "Planner Pooh",
+  title: "Planner Rosé",
   description: "Planner semanal: faculdade, estágio NPJ, trabalho e treino.",
-  appleWebApp: { capable: true, title: "Planner Pooh", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Planner Rosé", statusBarStyle: "default" },
   manifest: `${BASE}/manifest.webmanifest`,
   icons: {
     icon: [{ url: `${BASE}/icon-192.png`, sizes: "192x192", type: "image/png" }],
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F59E0B",
+  themeColor: "#f9dde0",
 };
 
 // Aplica o tema salvo antes de pintar a tela (evita "piscar").

@@ -56,6 +56,7 @@ export default function Provas() {
     <div className="space-y-5">
       <SectionTitle
         icon={<GraduationCap size={22} />}
+        personagem="faculdade"
         title="Provas e Entregas"
         sub="Dias restantes e status calculados sozinhos"
         right={<button className="btn-mel" onClick={() => setForm({ id: uid(), date: today, materia: "", tipo: "Prova", desc: "", done: false })}><Plus size={18} /> Novo evento</button>}
