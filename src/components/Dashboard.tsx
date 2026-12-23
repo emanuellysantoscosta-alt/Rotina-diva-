@@ -4,7 +4,7 @@ import { ArrowRight, CalendarClock } from "lucide-react";
 import { useStore, useToday } from "@/lib/store";
 import { npjTotals, prazos, treinoSemana, eventoStatus, STATUS_LABEL } from "@/lib/calc";
 import { DIAS_GRADE, DIAS_GRADE_CURTO, addDays, fmtShort, gradeIndex, parseISO, fmtLong } from "@/lib/dates";
-import { Badge, Progress, Stat } from "./ui";
+import { Badge, Personagem, Progress, Stat } from "./ui";
 import TodayBlocks from "./TodayBlocks";
 import { emFerias, gradeVisivel } from "@/lib/ferias";
 import FeriasControl from "./Ferias";
@@ -45,12 +45,14 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
   return (
     <div className="space-y-5">
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#f2c4c8] via-[#f8dfe1] to-[#fcefeb] p-5 text-cafe ring-1 ring-mel-200 dark:from-[#4a2a30] dark:via-[#3a2328] dark:to-noite-2 dark:text-mel-50 dark:ring-noite-3 shadow-sm md:p-7">
-        <div className="absolute -right-6 -top-8 text-[120px] leading-none opacity-25 select-none" aria-hidden>🌷</div>
+        <Personagem id="painel" className="absolute -bottom-24 right-2 h-56 w-auto md:right-8 md:h-64" />
+        <div className="relative pr-24 md:pr-40">
         <p className="text-sm font-bold opacity-80 first-letter:uppercase">{fmtLong(parseISO(today))}</p>
         <h1 className="mt-1 text-3xl font-black md:text-4xl">
           {saudacao(hour)}{data.nome ? `, ${data.nome}` : ""}! 🌸
         </h1>
         <p className="mt-1 font-semibold opacity-80">Hoje é {DIAS_GRADE[dayIdx].toLowerCase()}. Bora com calma e constância.</p>
+        </div>
       </section>
 
       <FeriasControl compact />

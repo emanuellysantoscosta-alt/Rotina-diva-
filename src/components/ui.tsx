@@ -65,11 +65,31 @@ export function Progress({ value, tone = "mel" }: { value: number; tone?: "mel" 
   );
 }
 
-export function SectionTitle({ icon, title, sub, right }: { icon: ReactNode; title: string; sub?: string; right?: ReactNode }) {
+/**
+ * Desenhos da Manú (em public/personagens). Para trocar ou acrescentar uma versão,
+ * salve o arquivo .webp lá e aponte aqui (ex.: cuidados: "toalha.webp").
+ */
+export const PERSONAGENS = {
+  painel: "vestido.webp",
+  faculdade: "faculdade.webp",
+  cuidados: null,
+  treino: null,
+} as const satisfies Record<string, string | null>;
+export type PersonagemId = keyof typeof PERSONAGENS;
+
+export function Personagem({ id, className = "" }: { id: PersonagemId; className?: string }) {
+  const file = PERSONAGENS[id];
+  if (!file) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/personagens/${file}`} alt="" aria-hidden className={`pointer-events-none select-none object-contain drop-shadow-sm ${className}`} />;
+}
+
+export function SectionTitle({ icon, title, sub, right, personagem }: { icon: ReactNode; title: string; sub?: string; right?: ReactNode; personagem?: PersonagemId }) {
+  const temArte = !!(personagem && PERSONAGENS[personagem]);
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-center gap-3">
-        <div className="grid size-11 place-items-center rounded-2xl bg-mel-300 text-cafe shadow-sm">{icon}</div>
+        {temArte ? <Personagem id={personagem!} className="-my-2 h-20 w-auto" /> : <div className="grid size-11 place-items-center rounded-2xl bg-mel-300 text-cafe shadow-sm">{icon}</div>}
         <div>
           <h1 className="text-2xl font-black leading-tight">{title}</h1>
           {sub && <p className="text-sm text-cafe-2/80 dark:text-mel-200/80">{sub}</p>}
