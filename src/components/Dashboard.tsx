@@ -44,7 +44,7 @@ export default function Dashboard({ go }: { go: (t: TabId) => void }) {
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#f3d3d2] via-[#f8e7e4] to-[#fbf1ea] p-5 text-cafe ring-1 ring-mel-200 dark:from-[#4a2a30] dark:via-[#3a2328] dark:to-noite-2 dark:text-mel-50 dark:ring-noite-3 shadow-sm md:p-7">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#f2c4c8] via-[#f8dfe1] to-[#fcefeb] p-5 text-cafe ring-1 ring-mel-200 dark:from-[#4a2a30] dark:via-[#3a2328] dark:to-noite-2 dark:text-mel-50 dark:ring-noite-3 shadow-sm md:p-7">
         <div className="absolute -right-6 -top-8 text-[120px] leading-none opacity-25 select-none" aria-hidden>🌷</div>
         <p className="text-sm font-bold opacity-80 first-letter:uppercase">{fmtLong(parseISO(today))}</p>
         <h1 className="mt-1 text-3xl font-black md:text-4xl">

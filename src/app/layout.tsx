@@ -21,7 +21,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F8E7E6",
+  themeColor: "#F9E3E4",
 };
 
 // Aplica o tema salvo antes de pintar a tela (evita "piscar").
